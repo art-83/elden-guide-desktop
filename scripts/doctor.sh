@@ -48,29 +48,16 @@ if [ "$mode" = dev ] || [ "$mode" = doctor ]; then
     has codex || optional "Generated answers and voice require the Codex CLI. Install it, add it to PATH and authenticate."
 fi
 
-if [ "$mode" = full-setup ] || { [ "$mode" = doctor ] && [ -d scripts/wiki ]; }; then
+if [ "$mode" = full-setup ] || [ "$mode" = doctor ]; then
     issue=required
     if [ "$mode" = doctor ]; then issue=optional; fi
     if ! has "$PYTHON" || ! "$PYTHON" -c 'import hashlib, venv; assert hasattr(hashlib, "file_digest")' 2>/dev/null; then
-        "$issue" "Full setup needs Python 3.11+ with venv. Install Python or set PYTHON to its executable."
+        "$issue" "Semantic search needs Python 3.11+ with venv. Install Python or set PYTHON to its executable."
     fi
-    missing=""
-    for file in full_setup.py main.go; do
-        [ -s "scripts/wiki/$file" ] || missing="$missing $file"
-    done
-    if [ -n "$missing" ]; then
-        "$issue" "Restore the local scripts/wiki/ directory for full setup. Missing tools:$missing"
-    fi
-    for language in en pt; do
-        if [ ! -s "static/wiki/$language/manifest.jsonl" ]; then
-            "$issue" "Restore static/wiki/$language/ including manifest.jsonl and the matching edition files. Empty folders do not contain wiki data."
-        fi
-    done
-    [ -s static/wiki/manifest.jsonl ] || optional "Missing static/wiki/manifest.jsonl. Restore the pinned catalog before import to avoid discovering a potentially incompatible edition."
 fi
 
 if [ "$errors" -gt 0 ]; then
-    printf '%s blocked by %s missing prerequisites. See README.md and docs/wiki-edition.md.\n' "$mode" "$errors" >&2
+    printf '%s blocked by %s missing prerequisites. See README.md.\n' "$mode" "$errors" >&2
     exit 1
 fi
 printf '%s prerequisite checks passed (%s warnings).\n' "$mode" "$warnings"

@@ -26,9 +26,9 @@ These guidelines apply to the entire repository.
 
 ## Setup and workflow
 
-- For a fresh checkout, use `make install`, then `make dev`. The Vue shell opens without a wiki. To enable offline text search, place a prepared database at `data/sqlite/wiki.sqlite`. Hybrid search also requires the [encoder runtime and model files](docs/hybrid-rag.md).
-- Git ignores `scripts/wiki/`, its tests and `scripts/wiki/tools.mk`, which adds the edition targets to Make. On a computer that has them, use `make full-setup` with [edition inputs](docs/wiki-edition.md) available. The command prepares dependencies and the wiki. It does not launch the desktop or authenticate Codex.
-- Run `make wiki-dump`, or `make full-setup` when it would rebuild the database, only with explicit authorization from the project maintainer.
+- For a fresh checkout, use `make full-setup`, then `make dev`. `make full-setup` must never create, dump or replace a wiki. Users import one in the app. Hybrid search also requires the [encoder runtime and model files](docs/hybrid-rag.md).
+- Git ignores `scripts/wiki/`, its tests and `scripts/wiki/tools.mk`, which adds the edition targets to Make. On a computer that has them, use `make wiki-rebuild` with [edition inputs](docs/wiki-edition.md) available. The command prepares dependencies and the wiki. It does not launch the desktop or authenticate Codex.
+- Run `make wiki-dump`, or `make wiki-rebuild` when it would rebuild the database, only with explicit authorization from the project maintainer.
 - The first successful run records hashes in `bin/full-setup.json`. Subsequent runs check dependencies, model checksums, HTML inputs, processing code and database contents. A staged database replaces the current file only after indexing and validation succeed. Close readers before rebuilding and restart the app after publication.
 - `FORCE=1` reruns dependency installers, downloads model assets and all pinned article revisions again and regenerates every embedding. Reserve it for intentional reprocessing. A new source edition requires updated manifests and matching translations.
 - Git also ignores `scripts/ai/` and `scripts/memory_telemetry/`. Do not make versioned code or tests depend on any ignored script. Only `scripts/doctor.sh` is versioned. `make rag-eval` exists only when `scripts/ai/benchmarks/` is present.
@@ -40,6 +40,7 @@ Run these commands from the repository root.
 
 | Command | Purpose |
 | --- | --- |
+| `make full-setup` | Prepare every dependency and the encoder. Adds missing vectors to an imported wiki and never creates one. |
 | `make doctor` | Check desktop prerequisites and optional wiki, encoder and Codex files without installing anything. |
 | `make wiki-build SOURCE=folder DATABASE=file.sqlite` | Write a folder of pages to a new self-contained database. |
 | `make wiki-check DATABASE=file.sqlite` | Compare a database with the [contract](README.md#database-contract). |
@@ -78,8 +79,8 @@ These targets exist only with the local `scripts/wiki/` tools.
 
 | Command | Purpose |
 | --- | --- |
-| `make full-setup` | Prepare project dependencies and the indexed wiki incrementally. |
-| `make full-setup FORCE=1` | Reprocess all stages against the pinned edition. |
+| `make wiki-rebuild` | Rebuild the edition incrementally and replace the wiki. |
+| `make wiki-rebuild FORCE=1` | Reprocess all stages against the pinned edition. |
 | `make wiki-assets` | Download or resume local images and rebuild revision-specific page indexes after publishing the wiki. |
 | `make wiki-standalone` | Store local images as WebP and English snapshots in the wiki database, so the file works alone. |
 | `make wiki-maps` | Import cached or remote base game maps and markers into the prepared SQLite wiki. |

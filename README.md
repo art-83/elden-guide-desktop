@@ -30,19 +30,21 @@ Use a shell with GNU Make and POSIX utilities. The Makefile uses shell commands 
 | Generated answers and calls | Authenticated Codex CLI on PATH and network access. Calls also support the experimental Antigravity CLI provider. |
 | Voice | Microphone and audio output. Linux uses `parec` and `pacat` through PulseAudio or PipeWire's PulseAudio compatibility layer. |
 
-Run the following commands in a new working directory. If you already have the repository, start with `make install` at its root.
+Run the following commands in a new working directory. If you already have the repository, start with `make full-setup` at its root.
 
 ```sh
 git clone https://github.com/art-83/elden-guide-desktop.git elden-guide
 cd elden-guide
 make doctor
-make install
+make full-setup
 make dev
 ```
 
+`make full-setup` installs the tools, the Go and frontend dependencies, the Git hooks and the encoder for semantic search, which downloads a model of about 470 MB. It never creates or replaces a wiki. Import one in **Manage wikis**. If the wiki you use has no vectors, run `make full-setup` again, or `make wiki-embed`, to add them. For the desktop alone, without Python, run `make install` instead.
+
 Run `make doctor` at any time for a read-only prerequisite check. It lists missing commands, desktop libraries, wiki files and model assets. Errors block the selected operation. Warnings describe optional features. The check does not authenticate Codex, inspect database contents or run model inference.
 
-The same guard runs automatically before `make install` and `make dev`. A missing wiki database only causes a warning.
+The same guard runs automatically before `make install`, `make full-setup` and `make dev`. A missing wiki database only causes a warning.
 
 The first installation needs network access. It prepares Staticcheck and Deno, copies Go dependencies into `vendor/` and installs frontend packages in `src/views/node_modules/`. The desktop target builds Vue, embeds its assets in the Go executable and launches `bin/elden-guide` or `bin/elden-guide.exe`. Run it from the project root so local files resolve correctly.
 
@@ -79,7 +81,7 @@ Embedding generation uses the CPU by default. With a working CUDA-enabled ONNX R
 A checkout cannot rebuild the curated bilingual edition. Its import, translation, map and publishing tools and its inputs stay on the maintainer's computer. Import a finished database instead.
 
 > [!WARNING]
-> With those tools available, run the wiki dump only with explicit authorization from the project maintainer. `make wiki-dump` replaces the local database and discards its embeddings. `make full-setup` also runs the dump when its inputs change, so the same rule applies. See [HTML publishing](docs/wiki-edition.md).
+> With those tools available, run the wiki dump only with explicit authorization from the project maintainer. `make wiki-dump` replaces the local database and discards its embeddings. `make wiki-rebuild` also runs the dump when its inputs change, so the same rule applies. See [HTML publishing](docs/wiki-edition.md).
 
 ## Create your own wiki database
 

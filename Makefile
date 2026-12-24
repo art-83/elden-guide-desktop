@@ -15,6 +15,7 @@ PROFILE := coverage/backend.out
 
 help::
 	@printf '%-18s %s\n' 'make doctor' 'Check desktop prerequisites and optional wiki and AI files'
+	@printf '%-18s %s\n' 'make full-setup' 'Prepare every dependency and the encoder. Import a wiki in the app'
 	@printf '%-18s %s\n' 'make rag-install' 'Install the optional embedding encoder' 'make wiki-embed' 'Build or resume embeddings in wiki.sqlite' 'make rag-test' 'Test the local encoder'
 	@printf '%-18s %s\n' 'make dev' 'Build and launch the Wails window' \
 		'make beacon-mod' 'Build the beacon library embedded in the desktop executable' \
@@ -51,6 +52,15 @@ GUARD = GO="$(GO)" PYTHON="$(PYTHON)" RAG_PYTHON="$(RAG_PYTHON)" sh scripts/doct
 
 doctor:
 	@$(GUARD)
+
+# Never creates or replaces a wiki. It only adds missing vectors to an imported one.
+.PHONY: full-setup
+full-setup:
+	@$(GUARD)
+	$(MAKE) install
+	$(MAKE) rag-install
+	@if [ -s data/sqlite/wiki.sqlite ]; then $(MAKE) wiki-embed; \
+	else echo 'Ready. Run make dev and import a wiki in Manage wikis.'; fi
 
 .PHONY: wiki-build wiki-check
 wiki-build wiki-check: export WIKI_SOURCE = $(SOURCE)

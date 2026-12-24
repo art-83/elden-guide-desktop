@@ -32,18 +32,39 @@ class DoctorTest(unittest.TestCase):
         self.assertIn("make rag-install", result.stderr)
         self.assertNotIn("manifest.jsonl", result.stderr)
 
-    def test_full_setup_reports_all_missing_inputs(self):
+    def test_full_setup_needs_python_but_no_wiki(self):
         result = self.check_mode("full-setup", PYTHON="missing-python")
         self.assertNotEqual(result.returncode, 0)
-        for item in ("Python", "scripts/wiki/", "static/wiki/en/", "static/wiki/pt/"):
-            self.assertIn(item, result.stderr)
-        result = self.check_mode("doctor")
+        self.assertIn("Python", result.stderr)
+        result = self.check_mode("full-setup")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertNotIn("scripts/wiki/", result.stderr)
-        (self.root / "scripts/wiki").mkdir(parents=True)
-        result = self.check_mode("doctor")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("full_setup.py", result.stderr)
+        self.assertNotIn("manifest.jsonl", result.stderr)
+        self.assertEqual(self.check_mode("doctor", PYTHON="missing-python").returncode, 0)
+
+    @unittest.skipUnless(shutil.which("make"), "Make is not installed")
+    def test_full_setup_never_creates_a_wiki(self):
+        log = self.root / "calls"
+        recorder = self.root / "record"
+        recorder.write_text(f'#!/bin/sh\necho "$@" >> "{log}"\n')
+        recorder.chmod(0o755)
+        shutil.copy("Makefile", self.root)
+        (self.root / "scripts").mkdir()
+        (self.root / "scripts/doctor.sh").write_text("")
+        wiki = self.root / "data/sqlite/wiki.sqlite"
+
+        def steps():
+            log.unlink(missing_ok=True)
+            # Command goals run through the recorder instead of a nested Make.
+            subprocess.run(["make", "full-setup", f"MAKE={recorder}"], cwd=self.root, check=True,
+                           capture_output=True)
+            return log.read_text().split()
+
+        self.assertEqual(steps(), ["install", "rag-install"])
+        self.assertFalse(wiki.exists())
+        wiki.parent.mkdir(parents=True)
+        wiki.write_text("imported")
+        self.assertEqual(steps(), ["install", "rag-install", "wiki-embed"])
+        self.assertEqual(wiki.read_text(), "imported")
 
     def test_install_blocks_missing_go_without_requiring_wiki(self):
         result = self.check_mode("install", GO="missing-go")

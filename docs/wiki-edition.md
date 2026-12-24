@@ -6,15 +6,15 @@ The desktop reads a single schema v3 database at `data/sqlite/wiki.sqlite`. A wo
 
 The edition tools live in `scripts/wiki/`. Git ignores that folder and the edition inputs, so a checkout has neither. This page is for the maintainer. To use or publish a wiki without them, see the [README](../README.md#choose-a-wiki-setup). The Go command supports `go run ./scripts/wiki import -help` and `go run ./scripts/wiki dump -help`. Both Make targets accept `WIKI_ARGS`.
 
-## Full setup
+## Full rebuild
 
-Run `make full-setup` from the project root with Go, Node.js, npm, Python and Make installed. The `scripts/wiki/` tools and the bilingual edition inputs below are required. Git excludes the inputs. Close the app and database viewers before publication.
+Run `make wiki-rebuild` from the project root with Go, Node.js, npm, Python and Make installed. The `scripts/wiki/` tools and the bilingual edition inputs below are required. Git excludes the inputs. Close the app and database viewers before publication.
 
 The first run establishes a local baseline in `bin/full-setup.json`. It checks Go and npm dependencies separately, verifies Python package versions and model hashes, imports the pinned HTML and publishes a validated database. The desktop stays closed. Use `make dev` to launch it.
 
 On later runs, unchanged stages are skipped. Missing or invalid articles are fetched again. If restored files match their previous contents, the current database stays in place. A change to the edition, publisher or database triggers a staged rebuild. Compatible unchanged chunks can reuse previous vectors. Changes to the encoder or embedding builder invalidate vector reuse. Temporary files are kept under `data/sqlite/` during the build. If indexing fails, the previous database stays available.
 
-Use `make full-setup FORCE=1` to rerun installers, fetch model files and all pinned revisions again, rebuild SQLite and recompute all vectors. Package managers may reuse their caches. This does not discover newer revisions or generate translations.
+Use `make wiki-rebuild FORCE=1` to rerun installers, fetch model files and all pinned revisions again, rebuild SQLite and recompute all vectors. Package managers may reuse their caches. This does not discover newer revisions or generate translations.
 
 ## Individual commands
 
