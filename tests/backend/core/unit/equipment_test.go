@@ -28,6 +28,8 @@ func TestReadEquipment(t *testing.T) {
 	put(spells+forge.EquippedSpellActiveIndexOffset, 1)
 	put(quick+9*8, 0x400006C2)
 	put(quick+80, 9)
+	put(quick+1*8, 0xB00000FA)
+	put(quick+2*8, 0x400000FB)
 	put(quick+84+5*8, 0x400000FA)
 	put(tears, 0x40002AF9)
 	put(tears+4, 0xffffffff)
@@ -56,6 +58,11 @@ func TestReadEquipment(t *testing.T) {
 	}
 	if !e.QuickItems[9].Active || e.QuickItems[9].Name != "Kukri" || e.Pouch[5].ItemID != 0x400000FA || e.Physick[0].Name != "Greenspill Crystal Tear" {
 		t.Fatalf("unexpected consumables: %+v", e)
+	}
+	for id, flask := range map[uint32]models.EquippedItem{0xB00000FA: e.QuickItems[1], 0x400000FB: e.QuickItems[2], 0x400000FA: e.Pouch[5]} {
+		if flask.ItemID != id || flask.BaseID != 0x400000FB || flask.Name != "Flask of Wondrous Physick" {
+			t.Fatalf("full and empty flasks must share a name and keep their IDs: %+v", flask)
+		}
 	}
 	if !e.Spells[1].Active || e.Spells[1].Name != "Catch Flame" || !e.GreatRune.Active || e.GreatRune.Name != "Godrick's Great Rune" {
 		t.Fatalf("unexpected spells or rune: %+v", e)

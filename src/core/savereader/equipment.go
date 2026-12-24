@@ -92,7 +92,8 @@ func item(id uint32) models.EquippedItem {
 	if id == 0 || id == forge.GaHandleInvalid {
 		return models.EquippedItem{}
 	}
-	data, base := db.GetItemDataFuzzy(id)
+	// The database names only the empty Flask of Wondrous Physick.
+	data, base := db.GetItemDataFuzzy(db.WondrousPhysickDisplayID(id))
 	entry := models.EquippedItem{ItemID: id}
 	if data.Name != "" {
 		entry.Name = data.Name
