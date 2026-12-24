@@ -1,21 +1,22 @@
 package models
 
 type Character struct {
-	WorldTime       string        `json:"-"`
-	World           WorldProgress `json:"-"`
-	UnlockedRegions []uint32      `json:"-"`
-	Slot            int           `json:"slot"`
-	Name            string        `json:"name"`
-	Level           uint32        `json:"level"`
-	Runes           uint32        `json:"runes"`
-	ClassID         uint8         `json:"classId"`
-	Gender          uint8         `json:"gender"`
-	NGCycle         uint32        `json:"ngCycle"`
-	Location        SavedLocation `json:"location,omitzero"`
-	Attributes      Attributes    `json:"attributes"`
-	Equipment       Equipment     `json:"equipment,omitzero"`
-	EventFlags      *EventFlags   `json:"eventFlags,omitempty"`
-	Warnings        []string      `json:"warnings,omitempty"`
+	WorldTime       string          `json:"-"`
+	World           WorldProgress   `json:"-"`
+	UnlockedRegions []uint32        `json:"-"`
+	Items           []InventoryItem `json:"-"`
+	Slot            int             `json:"slot"`
+	Name            string          `json:"name"`
+	Level           uint32          `json:"level"`
+	Runes           uint32          `json:"runes"`
+	ClassID         uint8           `json:"classId"`
+	Gender          uint8           `json:"gender"`
+	NGCycle         uint32          `json:"ngCycle"`
+	Location        SavedLocation   `json:"location,omitzero"`
+	Attributes      Attributes      `json:"attributes"`
+	Equipment       Equipment       `json:"equipment,omitzero"`
+	EventFlags      *EventFlags     `json:"eventFlags,omitempty"`
+	Warnings        []string        `json:"warnings,omitempty"`
 }
 
 type PlaceName struct {

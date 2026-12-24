@@ -1945,6 +1945,7 @@ main:has(> .profile-page) {
 }
 .boss-list h3 {
   position: sticky;
+  z-index: 1;
   top: 0;
   padding: 8px 0 4px;
   background: #171612;
@@ -1952,6 +1953,47 @@ main:has(> .profile-page) {
   font: 500 12px/1.4 var(--font-sans);
   letter-spacing: .06em;
   text-transform: uppercase;
+}
+.inventory-filters {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: var(--rule);
+}
+.inventory-filters input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #756d5980;
+  border-radius: 6px;
+  background: #0003;
+}
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill,minmax(68px,1fr));
+}
+.inventory-grid .gear-slot {
+  aspect-ratio: 1;
+}
+.inventory-grid .gear-slot span {
+  white-space: normal;
+}
+.inventory-grid i {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: var(--gold);
+  font: 600 12px/1.2 var(--font-sans);
+  text-shadow: 0 0 3px black;
+}
+.inventory-grid svg {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 13px;
+  height: 13px;
+  opacity: .8;
 }
 .boss-list ul {
   display: grid;

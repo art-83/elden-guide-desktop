@@ -55,6 +55,11 @@ type WikiLibrary interface {
 	Progress() models.WikiProgress
 }
 
+// TitleTranslator maps English page titles to Portuguese. Titles without a match are left out.
+type TitleTranslator interface {
+	Translations(ctx context.Context, titles []string) (map[string]string, error)
+}
+
 type BossReader interface {
 	Bosses(context.Context) ([]models.Boss, error)
 }

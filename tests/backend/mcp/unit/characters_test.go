@@ -8,6 +8,7 @@ import (
 	gametools "github.com/art-83/elden-guide-desktop/src/core/ai/mcp/tools/game"
 	"github.com/art-83/elden-guide-desktop/src/models"
 	"github.com/art-83/elden-guide-desktop/src/services/bosses"
+	"github.com/art-83/elden-guide-desktop/src/services/inventory"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 	"strings"
 	"testing"
@@ -30,6 +31,7 @@ func TestCharacterTools(t *testing.T) {
 	saves := &snapshot{}
 	server := mcp.Server(atlas{}, &game{}, saves, world{})
 	charactertools.RegisterBosses(server, bosses.Progress{Reader: world{}, Snapshots: saves})
+	charactertools.RegisterInventory(server, inventory.Items{Snapshots: saves})
 	disabled := false
 	gametools.RegisterSilence(server, func() { disabled = true })
 	a, b := sdk.NewInMemoryTransports()
@@ -69,6 +71,10 @@ func TestCharacterTools(t *testing.T) {
 	c.WorldTime = "23:35:01"
 	c.World = models.WorldProgress{VisibleMaps: []string{"Limgrave, West"}, UnlockedAreas: []string{"Limgrave / The First Step"}}
 	c.Equipment.RightHand[0].Name = "Sword"
+	c.Items = []models.InventoryItem{
+		{ItemID: 1, Name: "Smithing Stone [1]", Category: "bolstering_materials", Quantity: 7, Place: models.InInventory},
+		{ItemID: 2, Quantity: 1, Place: models.InStorage},
+	}
 	saves.state.Characters = []models.Character{c, {Slot: 1}}
 	call("list_characters", "{}", false, "Hero", "42")
 	call("character_state", "{}", true, "select")
@@ -81,6 +87,10 @@ func TestCharacterTools(t *testing.T) {
 	call("boss_progress", `{"slot":2,"status":"defeated"}`, false, `"bosses":[{"title":"Margit","dlc":false}]`)
 	call("boss_progress", `{"slot":2,"status":"pending"}`, false, `"bosses":[]`)
 	call("boss_progress", `{"slot":2,"status":"unknown"}`, false, `"bosses":[{"title":"Messmer","dlc":true}]`)
+	call("inventory_items", "{}", true, "select")
+	call("inventory_items", `{"slot":2}`, false, `"categories":{"bolstering_materials":1,"unknown":1}`)
+	call("inventory_items", `{"slot":2,"name":"smithing stones"}`, false, `"quantity":7`, `"place":"inventory"`)
+	call("inventory_items", `{"slot":2,"category":"talismans"}`, false, `"items":[]`)
 	call("character_state", `{"slot":2,"equipment":true}`, false, "Sword", "m60_40", "42")
 	call("world_points", `{"nearby":true,"slot":2}`, false, "savedPosition", `"distancePixels":5`, `"direction":"NE"`, `"completed":true`, `"completed":null`)
 	saves.state.Unavailable = true

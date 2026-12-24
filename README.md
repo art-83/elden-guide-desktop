@@ -411,6 +411,8 @@ Open **My Profile** to see the equipped weapons, ammunition, armor, talismans, q
 
 The **Bosses** tab lists defeated and pending encounters from the last save, split between the base game and the expansion. It calls `bosses.progress` and needs a wiki with map data.
 
+The **Inventory** tab shows icons and quantities for carried items, key items and the storage chest from the last save, with a name search and a category filter. It calls `inventory.items`. Items used after the last save still appear until the game saves again. Portuguese names come from wiki page titles.
+
 The SaveForge adapter decodes the save and resolves item metadata locally. The character service accepts a `contracts.SnapshotProvider` and exposes a typed `Check` method for Go callers. This operation does not open files or send character data to Codex.
 
 ### Configuration

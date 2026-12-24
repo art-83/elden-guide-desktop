@@ -8,7 +8,7 @@ import (
 )
 
 func TestMelinaPromptSelection(t *testing.T) {
-	for _, name := range []string{"wiki_search", "silence_exploration", "list_characters", "character_state", "world_state", "boss_progress", "world_points", "is_game_active", "open_game", "close_game", "game_screenshot", "list_beacons", "write_beacon", "remove_beacon", "search_conversations", "read_conversation"} {
+	for _, name := range []string{"wiki_search", "silence_exploration", "list_characters", "character_state", "world_state", "boss_progress", "inventory_items", "world_points", "is_game_active", "open_game", "close_game", "game_screenshot", "list_beacons", "write_beacon", "remove_beacon", "search_conversations", "read_conversation"} {
 		if !melina.Enabled(name) {
 			t.Errorf("missing instructions for %s", name)
 		}

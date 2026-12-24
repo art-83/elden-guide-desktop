@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef, useId, watch } from 'vue'
+import { computed, shallowRef, useId, watch } from 'vue'
 import { ArrowUp, FlaskConical, Gem, Package, Shield, Shirt, Swords } from '@lucide/vue'
 import type { Profile } from '../types/character'
 import type { Language } from '../types/wiki'
 import { useEquipmentArt } from '../composables/shared/useEquipmentArt'
-import { tooltipPosition } from '../utils/equipmentTooltip'
 import { equipmentSlots, type GearSlot } from '../utils/equipmentSlots'
 import { equipmentNames } from '../utils/profile'
+import ItemTooltip from './ItemTooltip.vue'
 
 const props = defineProps<{ equipment: Profile['equipment']; language: Language }>()
 const t = (pt: string, en: string) => props.language === 'pt' ? pt : en
@@ -16,8 +16,6 @@ const items = computed(() =>
 )
 const { images: art, summary, refs } = useEquipmentArt(items)
 const tip = shallowRef<{ slot: GearSlot; anchor: HTMLElement }>()
-const tooltip = ref<HTMLElement>()
-const description = ref('')
 const id = useId()
 function show(event: Event, slot: GearSlot) {
   tip.value = { slot, anchor: event.currentTarget as HTMLElement }
@@ -29,42 +27,6 @@ function leave(event: Event) {
   if (tip.value?.anchor === event.currentTarget) close()
 }
 watch(() => props.equipment, close)
-watch([tip, refs, () => props.language], ([current], _, cleanup) => {
-  description.value = ''
-  if (!current?.slot.item?.name) return
-  let cancelled = false
-  const name = current.slot.item.name
-  const timer = setTimeout(async () => {
-    const text = await summary(name, props.language)
-    if (!cancelled) description.value = text
-  }, 100)
-  cleanup(() => {
-    cancelled = true
-    clearTimeout(timer)
-  })
-})
-watch([tip, tooltip], ([current, node], _, cleanup) => {
-  if (!current || !node) return
-  const position = () =>
-    Object.assign(
-      node.style,
-      tooltipPosition(
-        current.anchor.getBoundingClientRect(),
-        node.offsetWidth,
-        node.offsetHeight,
-        innerWidth,
-        innerHeight,
-      ),
-    )
-  const observer = new ResizeObserver(position)
-  observer.observe(node)
-  position()
-  window.addEventListener('resize', position)
-  cleanup(() => {
-    observer.disconnect()
-    window.removeEventListener('resize', position)
-  })
-}, { flush: 'post' })
 const icons = {
   rightHand: Swords,
   leftHand: Shield,
@@ -110,14 +72,9 @@ const titles = computed(() => ({
         </div>
       </div>
     </div>
-    <Teleport to="body">
-      <div v-if="tip?.slot.item" ref="tooltip" :id="id" role="tooltip"
-        class="atlas-tooltip gear-tooltip">
-        <img v-if="art.get(tip.slot.item.name??'')" :src="art.get(tip.slot.item.name??'')" alt="" />
-        <small>{{ titles[tip.slot.group] }}</small>
-        <h3>{{ equipmentNames([tip.slot.item]) }}</h3>
-        <p v-if="description">{{ description }}</p>
-      </div>
-    </Teleport>
+    <ItemTooltip v-if="tip?.slot.item" :id="id" :anchor="tip.anchor"
+      :title="equipmentNames([tip.slot.item])" :caption="titles[tip.slot.group]"
+      :image="art.get(tip.slot.item.name??'')" :pages="refs" :language="language"
+      :describe="()=>summary(tip?.slot.item?.name??'',language)" />
   </template>
 </template>

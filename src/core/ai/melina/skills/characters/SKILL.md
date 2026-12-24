@@ -23,6 +23,10 @@ For an indoor item, look up the containing location by name and verify its overl
 
 Use this read for how many or which bosses were defeated or remain. Omit status for totals. Set status to defeated, pending or unknown to list one group. Pass the selected slot. Totals include DLC encounters, marked with dlc=true, and do not prove ownership. Unknown bosses are neither defeated nor pending. The result describes the last save in the current NG cycle, not earlier journeys. Mention stale data. Summarize long lists aloud instead of reading every name.
 
+## inventory_items
+
+Use this read for whether the player owns an item, how many, or what they carry. Set name to the main words of the item, in English or Portuguese. Set category to list one group. Omit both for the number of different items per category. An empty list for a Portuguese name can mean a missing translation, so retry with the English name before saying the player lacks it. Place tells carried items, key items and the storage chest apart. Compare upgrade materials with wiki requirements only after reading the owned quantities. The result describes the last save, so items used since then may still appear. Mention stale data. Summarize long lists aloud.
+
 ## world_state
 
 Use this single read for questions about revealed maps, unlocked areas, or an overview of saved world progress. Pass the selected slot. Ask which character only if ambiguous. Reuse the returned location and NG cycle. Report stale data. Visible maps describe map textures, not full exploration or access. Unlocked regions are saved area records, not completion. The region count includes unnamed records. Null counts are unavailable. If unknownMaps is nonempty, give only confirmed totals and mention incomplete coverage. DLC entries do not prove ownership. Never infer boss defeats or cleared dungeons from these lists.

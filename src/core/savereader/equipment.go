@@ -6,6 +6,13 @@ import (
 	"github.com/oisis/EldenRing-SaveForge/backend/db"
 )
 
+const (
+	bareHead  = 0x10002710
+	bareChest = 0x10002774
+	bareArms  = 0x100027D8
+	bareLegs  = 0x1000283C
+)
+
 func equipment(slot *forge.SaveSlot) models.Equipment {
 	var result models.Equipment
 	result.GreatRune = goods(slot.Player.EquippedGreatRune)
@@ -26,10 +33,10 @@ func equipment(slot *forge.SaveSlot) models.Equipment {
 		result.Bolts[i] = item(slots[7+2*i])
 	}
 	result.Armor = models.Armor{
-		Head:  armor(slots[12], 0x10002710),
-		Chest: armor(slots[13], 0x10002774),
-		Arms:  armor(slots[14], 0x100027D8),
-		Legs:  armor(slots[15], 0x1000283C),
+		Head:  armor(slots[12], bareHead),
+		Chest: armor(slots[13], bareChest),
+		Arms:  armor(slots[14], bareArms),
+		Legs:  armor(slots[15], bareLegs),
 	}
 	for i := range result.Talismans {
 		result.Talismans[i] = item(slots[17+i])

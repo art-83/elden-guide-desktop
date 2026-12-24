@@ -41,6 +41,7 @@ func CharactersFromSave(save *forge.SaveFile) []models.Character {
 			Slot:            slot,
 			Location:        location,
 			Equipment:       equipment(&save.Slots[slot]),
+			Items:           inventory(&save.Slots[slot]),
 			Name:            string(utf16.Decode(name)),
 			Level:           player.Level,
 			Runes:           player.Souls,

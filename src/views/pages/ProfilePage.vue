@@ -5,6 +5,7 @@ import { characterOption, startingClass } from '../utils/profile'
 import { useEquipmentArt } from '../composables/shared/useEquipmentArt'
 import BossProgress from '../components/BossProgress.vue'
 import EquipmentSlots from '../components/EquipmentSlots.vue'
+import InventoryList from '../components/InventoryList.vue'
 import Dropdown from '../components/Dropdown.vue'
 import { useWiki } from '../composables/shared/useWiki'
 import { useProfile } from '../composables/useProfile'
@@ -12,7 +13,7 @@ import type { Profile } from '../types/character'
 
 const { current, t, lang } = useWiki()
 const { characters, profile, busy, failed, unavailable, select } = useProfile(current)
-const view = ref<'equipment' | 'bosses'>('equipment')
+const view = ref<'equipment' | 'inventory' | 'bosses'>('equipment')
 const origin = computed(() => startingClass(profile.value?.profile.startingClass))
 const { images: portraits } = useEquipmentArt(computed(() => origin.value ? [origin.value] : []))
 const portrait = computed(() => origin.value && portraits.value.get(origin.value.name))
@@ -81,10 +82,13 @@ const stats = computed<Record<keyof Profile['attributes'], string>>(() => ({
             <h2 class="er-class-section-heading profile-views">
               <button :aria-pressed="view==='equipment'"
                 @click="view='equipment'">{{ t('Equipamento', 'Equipment') }}</button>
+              <button :aria-pressed="view==='inventory'"
+                @click="view='inventory'">{{ t('Inventário', 'Inventory') }}</button>
               <button :aria-pressed="view==='bosses'" @click="view='bosses'">Bosses</button>
             </h2>
             <EquipmentSlots v-if="view==='equipment'" :equipment="profile.equipment"
               :language="lang" />
+            <InventoryList v-else-if="view==='inventory'" :profile="profile" :language="lang" />
             <BossProgress v-else :profile="profile" :language="lang" />
           </section>
         </div>

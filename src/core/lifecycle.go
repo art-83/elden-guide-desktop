@@ -30,6 +30,7 @@ import (
 	"github.com/art-83/elden-guide-desktop/src/services/bosses"
 	"github.com/art-83/elden-guide-desktop/src/services/character"
 	"github.com/art-83/elden-guide-desktop/src/services/game"
+	"github.com/art-83/elden-guide-desktop/src/services/inventory"
 	"github.com/art-83/elden-guide-desktop/src/services/save"
 	chat "github.com/art-83/elden-guide-desktop/src/services/voice"
 	wikiserver "github.com/art-83/elden-guide-desktop/src/services/wiki"
@@ -94,6 +95,8 @@ var start = sync.OnceValues(func() (*Lifecycle, error) {
 	tools := mcp.Server(store, beacons, snapshots, store)
 	bossProgress := bosses.Progress{Context: ctx, Reader: store, Snapshots: snapshots}
 	charactertools.RegisterBosses(tools, bossProgress)
+	items := inventory.Items{Context: ctx, Titles: store, Snapshots: snapshots}
+	charactertools.RegisterInventory(tools, items)
 	radar := &world.Radar{Snapshots: snapshots, Game: beacons, Reader: wiki.ExplorationMap{Store: store}}
 	gametools.RegisterSilence(tools, radar.Silence)
 	evidence := wikiserver.VoiceEvidence{Retrieval: voiceSearch, Nearby: nearby}
@@ -171,6 +174,7 @@ var start = sync.OnceValues(func() (*Lifecycle, error) {
 			"world.exploration":          radar,
 			"world.state":                world.State{Snapshots: snapshots},
 			"bosses.progress":            bossProgress,
+			"inventory.items":            items,
 			"character.profile":          character.Profile{Snapshots: snapshots},
 			"character.check_self_state": character.CheckSelfState{Snapshots: snapshots},
 		}),

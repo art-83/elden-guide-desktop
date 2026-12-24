@@ -11,7 +11,7 @@ Start with [AGENTS.md](AGENTS.md) for identity, answer style and evidence rules.
 | [Realtime](prompts/realtime.md) | Instructions added to the spoken session |
 | [Evidence](prompts/evidence.md) and [ambiguity](prompts/ambiguous.md) | Label each lookup result before sending it to the model |
 | [Wiki](skills/wiki/SKILL.md) | `wiki_search` for filtered local evidence |
-| [Characters](skills/characters/SKILL.md) | `list_characters`, `character_state`, `world_state`, `boss_progress`, `world_points` for read-only save and map queries |
+| [Characters](skills/characters/SKILL.md) | `list_characters`, `character_state`, `world_state`, `boss_progress`, `inventory_items`, `world_points` for read-only save and map queries |
 | [Game](skills/game/SKILL.md) | `is_game_active`, a single requested `game_screenshot`, and explicit `open_game` or `close_game` requests |
 | [Beacons](skills/beacons/SKILL.md) | `list_beacons`, `write_beacon`, `remove_beacon` in an active launcher session |
 | [Conversations](skills/conversations/SKILL.md) | `search_conversations`, `read_conversation` for earlier calls. No dialogue is sent when a call starts |
@@ -41,7 +41,8 @@ The local lookup decides which passages to supply. Skills guide the model's next
 
 | Question | First source | Next step |
 | --- | --- | --- |
-| Character level or inventory | Recognized personal queries skip wiki retrieval | Resolve the slot and request character_state with equipment when needed |
+| Character level or equipment | Recognized personal queries skip wiki retrieval | Resolve the slot and request character_state with equipment when needed |
+| Owned items and quantities | inventory_items | Search by name, then retry in English before reporting a missing item |
 | Build recommendation | Saved attributes and equipment | Compare with wiki requirements and scaling |
 | Revealed maps and unlocked areas | world_state | Check stale and unknown fields before reporting totals |
 | Defeated or remaining bosses | boss_progress | Request one status for names and keep unknown progress separate |
