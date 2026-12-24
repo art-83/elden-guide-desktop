@@ -232,7 +232,7 @@ func TestVoiceHelper(t *testing.T) {
 			Params struct {
 				Model                 string
 				ServiceTier           string
-				DynamicTools          []struct{ Name, Type string }
+				DynamicTools          []struct{ Name, Description, Type string }
 				BaseInstructions      string
 				Prompt                string
 				DeveloperInstructions string
@@ -254,6 +254,9 @@ func TestVoiceHelper(t *testing.T) {
 			for _, tool := range msg.Params.DynamicTools {
 				if tool.Type != "function" {
 					t.Fatalf("expected canonical function format for %q, got %q", tool.Name, tool.Type)
+				}
+				if tool.Name == "game_screenshot" && !strings.Contains(tool.Description, "image(await tools.game_screenshot({}))") {
+					t.Fatal("scripts are not told how to show the screenshot")
 				}
 			}
 			if !strings.Contains(msg.Params.DeveloperInstructions, "MCP") || len(msg.Params.DynamicTools) != 3 || !strings.Contains(msg.Params.BaseInstructions, "character_state") {

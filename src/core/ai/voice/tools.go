@@ -11,6 +11,10 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
+// Codex can call tools from a script, which receives the picture as a data URL string.
+// The model sees nothing unless the script passes that string to image().
+const showImage = " A script receives the picture as a data URL string. Run image(await tools.game_screenshot({})) to see it. Never print it with text()."
+
 type localTools struct {
 	client      *mcp.ClientSession
 	server      *mcp.ServerSession
@@ -59,7 +63,11 @@ func connectTools(ctx context.Context, server *mcp.Server, wiki bool) (*localToo
 		if tool.Name == "wiki_search" {
 			continue
 		}
-		t.definitions = append(t.definitions, object{"type": "function", "name": tool.Name, "description": tool.Description, "inputSchema": tool.InputSchema})
+		description := tool.Description
+		if tool.Name == "game_screenshot" {
+			description += showImage
+		}
+		t.definitions = append(t.definitions, object{"type": "function", "name": tool.Name, "description": description, "inputSchema": tool.InputSchema})
 	}
 	return t, nil
 }
