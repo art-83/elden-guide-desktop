@@ -22,7 +22,7 @@ These guidelines apply to the entire repository.
 - Put backend unit tests in `tests/backend/<area>/unit/` and integration tests in `tests/backend/<area>/integration/`. Use synthetic data and temporary directories so tests run without a game installation or personal saves.
 - Run `make fmt`, `make lint` and `make check` after changing code. Use `make race` for concurrent code and `make windows` for platform-specific changes.
 - The Git hooks run `make fmt-check` and `make lint` before each commit, then `make check` and `make unit-view` before each push. They check the working tree. Fix failures instead of using `--no-verify`.
-- Report what ran and any limitations. Cross-compilation checks the build. Execute the generated tests on Windows to verify runtime behavior.
+- Report what ran and any limitations. Cross-compilation checks the build. The CI workflow in `.github/workflows/ci.yml` runs the hooks on Linux and the Go tests on Windows. Put new formatting, lint or test commands in the hooks so both stay equal.
 
 ## Setup and workflow
 

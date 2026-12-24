@@ -1,0 +1,124 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # The first two jobs run the same scripts as the local Git hooks.
+  lint:
+    name: Format and lint (pre-commit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/views/package-lock.json
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.10
+      - name: Install desktop libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev
+      - run: make tools install-view
+      - run: .githooks/pre-commit
+
+  test:
+    name: Tests (pre-push)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/views/package-lock.json
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: 2.9.10
+      - run: make install-view
+      - run: .githooks/pre-push
+
+  race:
+    name: Race detector
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: make race
+
+  python:
+    name: Encoder and index builder
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      # The tests use synthetic vectors, so the model is not downloaded.
+      - run: python -m pip install numpy==2.5.5 tokenizers==0.22.2 onnxruntime==1.24.4
+      - run: make rag-test RAG_PYTHON=python
+
+  windows:
+    name: Tests on Windows
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+
+  desktop:
+    name: Desktop build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            tags: desktop,production,webkit2_41
+            output: elden-guide
+          - os: windows-2025
+            tags: desktop,production
+            output: elden-guide.exe
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: src/views/package-lock.json
+      - name: Install desktop libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgtk-3-dev libwebkit2gtk-4.1-dev
+      - run: npm --prefix src/views ci --no-audit --no-fund
+      - run: npm --prefix src/views run build
+      - run: go build -tags "${{ matrix.tags }}" -o "bin/${{ matrix.output }}" ./src

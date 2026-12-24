@@ -29,7 +29,11 @@ func (p testLocations) SaveRoots(libraries []string) []string {
 }
 
 func TestFindEldenRing(t *testing.T) {
-	root := t.TempDir()
+	// Windows runners return a short path that the scanner resolves.
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
 	steam := filepath.Join(root, "Steam")
 	library := filepath.Join(root, "Steam Library")
 	apps := filepath.Join(library, "steamapps")
