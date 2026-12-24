@@ -1,0 +1,35 @@
+{
+  "fmt": {
+    "include": [
+      "app",
+      "rendering",
+      "components",
+      "pages",
+      "styles",
+      "vite.config.ts",
+      "tsconfig.json",
+      "package.json",
+      "deno.json",
+      "composables",
+      "services",
+      "utils",
+      "types"
+    ],
+    "singleQuote": true,
+    "semiColons": false,
+    "lineWidth": 100
+  },
+  "lint": {
+    "include": [
+      "app",
+      "rendering",
+      "components",
+      "pages",
+      "vite.config.ts",
+      "composables",
+      "services",
+      "utils",
+      "types"
+    ]
+  }
+}

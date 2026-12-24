@@ -1,0 +1,93 @@
+.wiki-section:has(.er-enemy-infobox,.er-boss-infobox) {
+  display: flow-root;
+  container-type: inline-size;
+}
+.wiki-section section aside:has(> :is(.er-enemy-infobox,.er-boss-infobox)) {
+  width: min(100%,320px);
+  margin: 0 auto 20px;
+  border: 1px solid #756d59;
+  border-radius: 0;
+  padding: 0;
+  color: #d8d2c3;
+  font: 13px/1.25 Arial,sans-serif;
+  background: linear-gradient(#22211d,#11110f);
+  box-shadow: 0 6px 18px #0007;
+}
+@container (min-width: 585px) {
+  .wiki-section section aside:has(> :is(.er-enemy-infobox,.er-boss-infobox)) {
+    float: right;
+    margin-left: 20px;
+  }
+}
+.wiki-section aside :is(.er-enemy-infobox,.er-boss-infobox) {
+  text-align: center;
+  --panel: linear-gradient(90deg,#58514140,#7a6f536b,#58514140);
+  --divider: 1px solid #756d5980;
+}
+.wiki-section section aside :is(.er-enemy-header,.er-boss-header) {
+  margin: 0;
+  background: var(--panel);
+  padding: 9px 10px 7px;
+  border-bottom: var(--divider);
+}
+.wiki-section section aside :is(.er-enemy-name,.er-boss-name) {
+  font: 600 22px/1.2 Georgia,serif;
+  color: #e4dcc5;
+  letter-spacing: .02em;
+}
+.wiki-section aside :is(.er-enemy-type,.er-boss-type) {
+  color: #aaa38f;
+  font-size: 10px;
+  margin-top: 3px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+.wiki-section section aside :is(.er-enemy-image,.er-boss-image) {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  background: radial-gradient(#161510,#040706);
+  border-bottom: var(--divider);
+  padding: 8px;
+  margin: 0;
+}
+.wiki-section section aside :is(.er-enemy-image,.er-boss-image) :is(img[src],.wiki-gallery,button:not([hidden])) {
+  max-width: 100%;
+  min-width: 0;
+  max-height: 370px;
+  margin: auto;
+  padding: 0;
+}
+.wiki-section section aside :is(.er-enemy-infobox,.er-boss-infobox) :is(.er-enemy-section-heading,.er-boss-section-heading,.er-boss-hp-label) {
+  background: var(--panel);
+  font: 600 12px/1.25 Georgia,serif;
+  color: #d8cfb7;
+  margin: 0;
+  padding: 6px 4px;
+  border-block: var(--divider);
+}
+.wiki-section aside :is(.er-enemy-section-content,.er-boss-section-content,.er-boss-location-entry,.er-boss-affinity-list,.er-boss-hp-value) {
+  padding: 10px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.wiki-section aside :is(.er-boss-affinity-section,.er-boss-hp-row) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.wiki-section aside .er-boss-hp-row {
+  align-items: center;
+}
+.wiki-section aside .er-boss-weak-panel {
+  border-left: var(--divider);
+}
+.wiki-section aside .er-boss-location-entry:not(:has(a,img)) {
+  padding: 0;
+}
+.wiki-section aside .er-boss-location-entry:not(:has(a,img)) br:only-child {
+  display: none;
+}
+.wiki-section aside :is(.er-enemy-section-content,.er-boss-affinity-list,.er-boss-location-entry) img[src] {
+  max-height: 20px;
+  vertical-align: middle;
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Elden Guide",
+  "outputfilename": "elden-guide",
+  "projectdir": "src",
+  "build:dir": "../build",
+  "frontend:dir": "views",
+  "frontend:install": "npm install",
+  "frontend:build": "npm run build",
+  "frontend:dev:watcher": "npm run dev",
+  "frontend:dev:serverUrl": "auto",
+  "assetdir": "src/views/dist"
+}

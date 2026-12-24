@@ -1,0 +1,101 @@
+split,kind,pt,targets,expected
+tune,name,Onde encontro Ripple Blade?,p21139-s2,Ripple Blade
+tune,noisy,Onde eu pego a arma Hakiba?,p21962-s2,Nagakiba
+tune,paraphrase,O que permite receber absolvição na Igreja dos Votos?,p23448-s1,Celestial Dew
+tune,multi,Onde consigo Caestus e onde encontro Lucerne?,p22110-s2;p25886-s2,Caestus;Lucerne
+tune,unsupported,Qual a senha da minha conta?,-,abstain
+tune,name,Onde encontro Stormhawk Axe?,p21228-s2,Stormhawk Axe
+tune,noisy,Onde eu pego a arma Uchigatanna?,p25288-s2,Uchigatana
+tune,paraphrase,Como ilumino uma caverna sem ocupar as mãos?,p23299-s4,Lantern
+tune,multi,Onde consigo Greatsword e onde encontro Greatbow?,p24394-s2;p23883-s2,Greatsword;Greatbow
+tune,unsupported,Quantas runas tenho no meu save?,-,abstain
+tune,name,Onde encontro Iron Cleaver?,p21354-s2,Iron Cleaver
+tune,noisy,Onde eu pego a arma Reduvya?,p28978-s2,Reduvia
+tune,paraphrase,Qual material a Rennala pede para renascer?,p23588-s1,Larval Tear
+tune,multi,Onde consigo Longsword e onde encontro Shortbow?,p25246-s2;p25881-s2,Longsword;Shortbow
+tune,unsupported,Qual meu nível atual?,-,abstain
+tune,name,Onde encontro Jawbone Axe?,p22105-s2,Jawbone Axe
+tune,noisy,Onde eu pego a arma Vakizashi?,p26603-s2,Wakizashi
+tune,paraphrase,Que sino invoca espíritos das cinzas?,p28959-s1,Spirit Calling Bell
+tune,multi,Onde consigo Longbow e onde encontro Halberd?,p25013-s2;p25094-s2,Longbow;Halberd
+tune,unsupported,Qual o número de série do meu console?,-,abstain
+tune,name,Onde encontro Sacrificial Axe?,p23013-s2,Sacrificial Axe
+tune,noisy,Onde eu pego a arma Munveil?,p21416-s2,Moonveil
+tune,paraphrase,O que quebra o selo da estátua de diabrete?,p21007-s1,Stonesword Key
+tune,multi,Onde consigo Greataxe e onde encontro Pickaxe?,p23777-s2;p26052-s2,Greataxe;Pickaxe
+tune,unsupported,Qual meu inventário agora?,-,abstain
+tune,name,Onde encontro Battle Axe?,p25240-s2,Battle Axe
+tune,noisy,Onde eu pego a arma Cleymore?,p24539-s2,Claymore
+tune,paraphrase,Qual item libera a fabricação de itens?,p25944-s1,Crafting Kit
+tune,multi,Onde consigo Warpick e onde encontro Shamshir?,p27258-s2;p25280-s2,Warpick;Shamshir
+tune,unsupported,Qual é a senha do meu personagem?,-,abstain
+tune,name,Onde encontro Hand Axe?,p25992-s2,Hand Axe
+tune,noisy,Onde eu pego a arma Zweihandar?,p29200-s2,Zweihander
+tune,paraphrase,O que aumenta os espaços de memória?,p28314-s1,Memory Stone
+tune,multi,Onde consigo Torchpole e onde encontro Twinblade?,p24055-s2;p24791-s2,Torchpole;Twinblade
+tune,unsupported,Quanto dinheiro tem na minha conta?,-,abstain
+tune,name,Onde encontro Smithscript Axe?,p26824-s2,Smithscript Axe
+tune,noisy,Onde eu pego a arma Flamberje?,p25338-s2,Flamberge
+tune,paraphrase,Que bolsa permite equipar mais talismãs?,p22142-s1,Talisman Pouch
+tune,multi,Onde consigo Bastard Sword e onde encontro Forked Greatsword?,p25121-s2;p26221-s2,Bastard Sword;Forked Greatsword
+tune,unsupported,Quais armas tenho no meu inventário?,-,abstain
+holdout,name,Onde encontro Highland Axe?,p27104-s2,Highland Axe
+holdout,noisy,Onde eu pego a arma Arbaleste?,p22201-s2,Arbalest
+holdout,paraphrase,Qual material aumenta as cargas do frasco sagrado?,p21459-s1,Golden Seed
+holdout,multi,Onde consigo Axe Talisman e onde encontro Claw Talisman?,p23901-s3;p24151-s3,Axe Talisman;Claw Talisman
+holdout,unsupported,Quem foi o último chefe do meu save?,-,abstain
+holdout,name,Onde encontro Warped Axe?,p27132-s2,Warped Axe
+holdout,noisy,Onde eu pego a arma Brodsword?,p21091-s2,Broadsword
+holdout,paraphrase,O que aumenta a potência do frasco sagrado?,p22902-s1,Sacred Tear
+holdout,multi,Onde consigo Carian Filigreed Crest e onde encontro Godfrey Icon?,p22397-s3;p29100-s3,Carian Filigreed Crest;Godfrey Icon
+holdout,unsupported,Qual o nome do meu personagem?,-,abstain
+holdout,name,Onde encontro Icerind Hatchet?,p28098-s2,Icerind Hatchet
+holdout,noisy,Onde eu pego a arma Cinquedia?,p24067-s2,Cinquedea
+holdout,paraphrase,Qual consumível ativa a bênção da grande runa equipada?,p22521-s1,Rune Arc
+holdout,multi,Onde consigo Blade of Mercy e onde encontro Blue Dancer Charm?,p27397-s2;p28788-s3,Blade of Mercy;Blue Dancer Charm
+holdout,unsupported,Quanto vale minha conta?,-,abstain
+holdout,name,Onde encontro Backhand Blade?,p24182-s2,Backhand Blade
+holdout,noisy,Onde eu pego a arma Dismonter?,p29039-s2,Dismounter
+holdout,paraphrase,Como posso revelar sinais de invocação de outros jogadores?,p26919-s1,Furlcalling Finger Remedy
+holdout,multi,Onde consigo Dagger Talisman e onde encontro Curved Sword Talisman?,p27779-s3;p27521-s2,Dagger Talisman;Curved Sword Talisman
+holdout,unsupported,Qual meu nível de força hoje?,-,abstain
+holdout,name,Onde encontro Smithscript Cirque?,p26935-s2,Smithscript Cirque
+holdout,noisy,Onde eu pego a arma Eupóriaa?,p23146-s2,Euporia
+holdout,paraphrase,Qual dedo cria sinal de invocação para duelo?,p21544-s1,Duelist's Furled Finger
+holdout,multi,Onde consigo Dragoncrest Greatshield Talisman e onde encontro Fire Scorpion Charm?,p20916-s3;p24773-s3,Dragoncrest Greatshield Talisman;Fire Scorpion Charm
+holdout,unsupported,Qual a última alteração no meu save?,-,abstain
+holdout,name,Onde encontro Jar Cannon?,p21945-s2,Jar Cannon
+holdout,noisy,Onde eu pego a arma Falxion?,p23560-s2,Falchion
+holdout,paraphrase,Qual consumível aumenta em 30% as runas por três minutos?,p20850-s1,Gold-Pickled Fowl Foot
+holdout,multi,Onde consigo Dark Moon Greatsword e onde encontro Golden Order Greatsword?,p28117-s2;p21283-s2,Dark Moon Greatsword;Golden Order Greatsword
+holdout,unsupported,Que katana está no meu inventário?,-,abstain
+holdout,name,Onde encontro Hand Ballista?,p25999-s2,Hand Ballista
+holdout,noisy,Onde eu pego a arma Grosmesser?,p24708-s2,Grossmesser
+holdout,paraphrase,Que pé de ave melhora a descoberta de itens?,p26065-s1,Silver-Pickled Fowl Foot
+holdout,multi,Onde consigo Bloodhound's Fang e onde encontro Death's Poker?,p27943-s2;p28180-s2,Bloodhound's Fang;Death's Poker
+holdout,unsupported,Qual o endereço de email da minha conta?,-,abstain
+holdout,name,Onde encontro Albinauric Bow?,p21299-s2,Albinauric Bow
+holdout,noisy,Onde eu pego a arma Hookclaus?,p27442-s2,Hookclaws
+holdout,paraphrase,Qual consumível remove a sujeira do corpo?,p27371-s1,Soap
+holdout,multi,Onde consigo Crucible Knot Talisman e onde encontro Crucible Scale Talisman?,p26655-s2;p26663-s3,Crucible Knot Talisman;Crucible Scale Talisman
+holdout,unsupported,Qual meu nível de inteligência?,-,abstain
+holdout,name,Onde encontro Erdtree Bow?,p22839-s2,Erdtree Bow
+holdout,noisy,Onde eu pego a arma Miserikorde?,p20913-s2,Misericorde
+holdout,paraphrase,Que pedra posso deixar brilhando para marcar o caminho?,p27711-s1,Rainbow Stone
+holdout,multi,Onde consigo Crystal Knife e onde encontro Glintstone Kris?,p26761-s2;p28899-s2,Crystal Knife;Glintstone Kris
+holdout,unsupported,Quantas mortes há no meu save?,-,abstain
+holdout,name,Onde encontro Serpent Bow?,p24451-s2,Serpent Bow
+holdout,noisy,Onde eu pego a arma Partizan?,p25234-s2,Partisan
+holdout,paraphrase,Qual bolinho cura a podridão escarlate?,p26780-s1,Preserving Boluses
+holdout,multi,Onde consigo Erdsteel Dagger e onde encontro Bloodstained Dagger?,p22779-s2;p28318-s2,Erdsteel Dagger;Bloodstained Dagger
+holdout,unsupported,Qual é a minha senha do jogo?,-,abstain
+holdout,name,Onde encontro Black Knife?,p26613-s2,Black Knife
+holdout,noisy,Onde eu pego a arma Simitar?,p23668-s2,Scimitar
+holdout,paraphrase,Qual bolinho cura veneno?,p22104-s1,Neutralizing Boluses
+holdout,multi,Onde consigo Companion Jar e onde encontro Concealing Veil?,p25408-s3;p25422-s3,Companion Jar;Concealing Veil
+holdout,unsupported,Qual o nome da minha conta?,-,abstain
+holdout,name,Onde encontro Blade of Calling?,p27372-s2,Blade of Calling
+holdout,noisy,Onde eu pego a arma Trispear?,p24304-s2,Treespear
+holdout,paraphrase,O que reduz o acúmulo de gelo?,p22728-s1,Thawfrost Boluses
+holdout,multi,Onde consigo Golden Braid e onde encontro Dried Bouquet?,p21048-s3;p21231-s2,Golden Braid;Dried Bouquet
+holdout,unsupported,Quais itens estão no meu inventário?,-,abstain

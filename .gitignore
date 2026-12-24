@@ -1,0 +1,106 @@
+# Local configuration
+.env
+.env.*
+!.env.example
+!.env.*.example
+/go.work
+/go.work.sum
+
+# Elden Ring saves and backups
+*.[sS][lL]2
+*.[sS][lL]2.*
+
+# Local SQLite database
+/data/elden-guide.sqlite
+/data/elden-guide.sqlite-*
+/data/sqlite/wiki.sqlite
+/data/sqlite/wiki.sqlite-*
+/data/sqlite/.wiki-dump-*/
+/data/sqlite/.wiki-install-*/
+/data/sqlite/.wiki-previous/
+
+# Go dependencies, binaries and test output
+/vendor/
+/bin/
+/elden-guide
+/elden-guide.exe
+/elden-guide-desktop
+/elden-guide-desktop.exe
+*.test
+*.test.exe
+/coverage/
+/coverage.out
+/out/
+
+# Wails binaries and generated bindings
+/build/bin/
+/src/core/launcher/embedded/*.dll
+/build/me3/*
+!/build/me3/.gitkeep
+/build/windows/*.exe
+/src/views/wailsjs/
+
+# Frontend dependencies, caches and builds
+node_modules/
+.npm/
+.vite/
+.vite-temp/
+*.tsbuildinfo
+/dist/
+/src/views/dist/
+/src/views/coverage/
+
+# Local logs, editor files and OS metadata
+*.log
+*.swp
+*.swo
+*~
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Keep the wiki directory tree without local edition data
+/static/wiki/en/**
+/static/wiki/pt/**
+/static/wiki/html/**
+!/static/wiki/en/**/
+!/static/wiki/pt/**/
+!/static/wiki/html/**/
+!/static/wiki/en/**/.gitkeep
+!/static/wiki/pt/**/.gitkeep
+!/static/wiki/html/**/.gitkeep
+/static/wiki/manifest.jsonl
+/static/wiki/.wiki-*
+
+/data/models/*
+!/data/models/.gitkeep
+__pycache__/
+
+/static/wiki/assets/*
+!/static/wiki/assets/.gitkeep
+
+/static/wiki/maps/
+
+example
+
+# Local snapshots
+/backups/
+
+# Local studies, benchmarks and edition tools, with their tests
+/scripts/wiki/
+/tests/backend/wiki/unit/_tools/
+/tests/backend/wiki/integration/_tools/
+/tests/backend/wiki/unit/test_assets.py
+/tests/backend/wiki/unit/test_full_setup.py
+/tests/backend/wiki/unit/test_localization.py
+/tests/backend/wiki/unit/test_map_points.py
+/tests/backend/wiki/unit/test_maps.py
+/tests/backend/wiki/unit/test_standalone.py
+/scripts/memory_telemetry/
+/scripts/ai/
+/tests/backend/telemetry/
+/tests/backend/wiki/unit/test_compact_wiki.py

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Checks the working tree, including changes that are not staged.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+make -j2 --output-sync=target fmt-check lint && exit
+echo "pre-commit: fix the errors above. Run make fmt for formatting." >&2
+exit 1
