@@ -2,12 +2,13 @@ package wiki
 
 import (
 	"context"
+	"strings"
 
 	"github.com/art-83/elden-guide-desktop/src/models"
 )
 
 // Bosses returns one entry per encounter. Wiki markers repeat encounters and
-// may lack flags, so they only contribute translated titles.
+// may lack flags, so they only contribute translated titles. Page titles fill the rest.
 func (s *Store) Bosses(ctx context.Context) ([]models.Boss, error) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
@@ -31,5 +32,41 @@ func (s *Store) Bosses(ctx context.Context) ([]models.Boss, error) {
 		}
 		bosses = append(bosses, b)
 	}
-	return bosses, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return bosses, s.translateBosses(ctx, bosses)
+}
+
+func (s *Store) translateBosses(ctx context.Context, bosses []models.Boss) error {
+	var titles []string
+	for _, b := range bosses {
+		name, region := splitRegion(b.Title)
+		titles = append(titles, name, region)
+	}
+	known, err := s.translate(ctx, titles)
+	if err != nil {
+		return err
+	}
+	for i := range bosses {
+		b := &bosses[i]
+		name, region := splitRegion(b.Title)
+		if b.Translation == "" {
+			b.Translation = known[name]
+		}
+		// Repeated encounters differ only by the region after the name.
+		if region == "" || b.Translation == "" || strings.HasSuffix(b.Translation, ")") {
+			continue
+		}
+		if place := known[region]; place != "" {
+			region = place
+		}
+		b.Translation += " (" + region + ")"
+	}
+	return nil
+}
+
+func splitRegion(title string) (name, region string) {
+	name, region, _ = strings.Cut(strings.TrimSuffix(title, ")"), " (")
+	return name, region
 }

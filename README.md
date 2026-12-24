@@ -409,6 +409,8 @@ Equipment preserves slot order for both hands, arrows, bolts, talismans, spells,
 
 Open **My Profile** to see the equipped weapons, ammunition, armor, talismans, quick items and pouch as slots. Icons come from the local wiki images. Without a matching image the slot shows the item name.
 
+The **Bosses** tab lists defeated and pending encounters from the last save, split between the base game and the expansion. It calls `bosses.progress` and needs a wiki with map data.
+
 The SaveForge adapter decodes the save and resolves item metadata locally. The character service accepts a `contracts.SnapshotProvider` and exposes a typed `Check` method for Go callers. This operation does not open files or send character data to Codex.
 
 ### Configuration

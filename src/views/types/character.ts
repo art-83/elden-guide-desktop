@@ -6,6 +6,9 @@ export type Snapshot = {
   unavailable: boolean
   selected?: Profile
 }
+export type Boss = { title: string; translation?: string; dlc: boolean }
+export type BossStatus = 'defeated' | 'pending' | 'unknown'
+export type BossProgress = Record<BossStatus, Boss[]> & { slot: number; ngCycle: number }
 export type EquippedItem = {
   itemId?: number
   baseId?: number
