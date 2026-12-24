@@ -1,5 +1,7 @@
 # Elden Guide Desktop
 
+[![CI](https://github.com/art-83/elden-guide-desktop/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/art-83/elden-guide-desktop/actions/workflows/ci.yml)
+
 Elden Guide is a desktop companion for Elden Ring on Linux and Windows. Its goal is to let players look up game information in English or Portuguese, compare equipment requirements with a character's attributes and ask questions backed by wiki passages. The app reads local saves without modifying them.
 
 > [!NOTE]
@@ -448,7 +450,9 @@ Run `make help` for all targets. Use [AGENTS.md](AGENTS.md) for project conventi
 | `make race` / `make coverage` | Check concurrency and generate a report in `coverage/backend.html`. |
 | `make rag-test` | Test the Python encoder, its installer and the index builder after preparing the Python environment. |
 | `make view-build` | Type-check and compile Vue assets without opening the desktop. |
-| `make windows` | Cross-compile for Windows amd64. Run the generated tests on Windows to check runtime behavior. |
+| `make windows` | Cross-compile for Windows amd64. CI runs the tests on Windows. |
+
+The [CI workflow](.github/workflows/ci.yml) runs on every push to `main` and on pull requests. It executes the same `pre-commit` and `pre-push` hooks, the race detector, the encoder tests, the Go tests on Windows and the desktop builds for Linux and Windows.
 
 ## Troubleshooting
 

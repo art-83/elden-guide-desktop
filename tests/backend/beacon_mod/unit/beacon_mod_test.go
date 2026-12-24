@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -55,10 +56,15 @@ func buildLibrary(t *testing.T) string {
 
 func TestCore(t *testing.T) {
 	requireTools(t, "clang")
-	program := filepath.Join(t.TempDir(), "core")
+	program := filepath.Join(t.TempDir(), "core.exe")
+	recovery := "-fno-sanitize-recover"
+	if runtime.GOOS == "windows" {
+		// The MSVC linker does not add the libraries that the sanitizer runtime needs.
+		recovery = "-fsanitize-trap=undefined"
+	}
 	run(t, "", nil, "clang", "-std=c11", "-g", "-Wall", "-Wextra", "-Werror", "-fsanitize=undefined",
-		"-fno-sanitize-recover", "-I", source, "testdata/core_test.c", source+"/core.c", "-o", program)
-	if got := run(t, "", nil, program); got != "PASS\n" {
+		recovery, "-I", source, "testdata/core_test.c", source+"/core.c", "-o", program)
+	if got := run(t, "", nil, program); strings.TrimSpace(got) != "PASS" {
 		t.Fatal(got)
 	}
 }
