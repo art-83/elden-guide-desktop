@@ -24,7 +24,7 @@ has npm || required "Install npm for the Vue frontend."
 [ -s src/views/package.json ] || required "Missing src/views/package.json. Restore the frontend sources."
 [ -s go.mod ] || required "Missing go.mod. Run Make from the repository root."
 
-if [ "$mode" = dev ] || [ "$mode" = doctor ]; then
+if [ "$mode" = dev ] || [ "$mode" = watch ] || [ "$mode" = doctor ]; then
     if [ "${OS:-}" != Windows_NT ]; then
         has "${CC:-cc}" || required "Install a C compiler for Wails."
         if has pkg-config; then

@@ -44,9 +44,11 @@ make dev
 
 Run `make doctor` at any time for a read-only prerequisite check. It lists missing commands, desktop libraries, wiki files and model assets. Errors block the selected operation. Warnings describe optional features. The check does not authenticate Codex, inspect database contents or run model inference.
 
-The same guard runs automatically before `make install`, `make full-setup` and `make dev`. A missing wiki database only causes a warning.
+The same guard runs automatically before `make install`, `make full-setup`, `make dev` and `make watch`. A missing wiki database only causes a warning.
 
 The first installation needs network access. It prepares Staticcheck and Deno, copies Go dependencies into `vendor/` and installs frontend packages in `src/views/node_modules/`. The desktop target builds Vue, embeds its assets in the Go executable and launches `bin/elden-guide` or `bin/elden-guide.exe`. Run it from the project root so local files resolve correctly.
+
+Use `make watch` while editing. It opens the same window, refreshes the interface in place when a Vue, TypeScript or CSS file changes, and rebuilds and reopens the app when a Go file changes. A Go rebuild closes the Melina window and ends an active call. The first run installs the Wails tool in `bin/`. Use `make dev` to check the production build.
 
 For browser-only development, run `npm --prefix src/views run dev` after installation. Vite serves the frontend without the native Wails bridge.
 

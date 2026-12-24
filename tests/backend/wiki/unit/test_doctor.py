@@ -26,11 +26,12 @@ class DoctorTest(unittest.TestCase):
                               cwd=self.root, env=env, capture_output=True, text=True)
 
     def test_optional_features_do_not_block_desktop(self):
-        result = self.check_mode("dev")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Wiki unavailable", result.stderr)
-        self.assertIn("make rag-install", result.stderr)
-        self.assertNotIn("manifest.jsonl", result.stderr)
+        for mode in ("dev", "watch"):
+            result = self.check_mode(mode)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Wiki unavailable", result.stderr)
+            self.assertIn("make rag-install", result.stderr)
+            self.assertNotIn("manifest.jsonl", result.stderr)
 
     def test_full_setup_needs_python_but_no_wiki(self):
         result = self.check_mode("full-setup", PYTHON="missing-python")

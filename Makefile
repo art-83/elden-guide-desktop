@@ -4,6 +4,7 @@ export PATH := $(CURDIR)/bin/node_modules/.bin:$(PATH)
 # Local maintenance tools stay out of Git and add their own targets.
 -include scripts/wiki/tools.mk
 GO_SOURCES := $(wildcard scripts/wiki scripts/memory_telemetry scripts/ai/benchmarks) src/main.go src/cmd src/core src/contracts src/models src/services tests/backend
+WAILS := bin/wails$(if $(filter Windows_NT,$(OS)),.exe)
 STATICCHECK := bin/staticcheck$(if $(filter Windows_NT,$(OS)),.exe)
 NPM_INSTALL := npm --prefix src/views install --no-audit --no-fund
 UNIT := $(patsubst %/,%,$(sort $(dir $(wildcard tests/backend/*/unit/*_test.go))))
@@ -18,6 +19,7 @@ help::
 	@printf '%-18s %s\n' 'make full-setup' 'Prepare every dependency and the encoder. Import a wiki in the app'
 	@printf '%-18s %s\n' 'make rag-install' 'Install the optional embedding encoder' 'make wiki-embed' 'Build or resume embeddings in wiki.sqlite' 'make rag-test' 'Test the local encoder'
 	@printf '%-18s %s\n' 'make dev' 'Build and launch the Wails window' \
+		'make watch' 'Launch the window, refresh the interface and rebuild Go on every change' \
 		'make beacon-mod' 'Build the beacon library embedded in the desktop executable' \
 		'make wiki-map-embed' 'Refresh multilingual map vectors in the wiki database' \
 		'make wiki-build' 'Write a folder of pages to a new database (SOURCE=folder DATABASE=file.sqlite)' \
@@ -111,6 +113,29 @@ dev:
 	mkdir -p bin
 	$(GO) build -tags desktop,production,webkit2_41 -o bin/elden-guide$(if $(filter Windows_NT,$(OS)),.exe) ./src
 	./bin/elden-guide$(if $(filter Windows_NT,$(OS)),.exe)
+
+# The version follows go.mod, so the tool always matches the library.
+$(WAILS): go.mod
+	GOBIN="$(CURDIR)/bin" $(GO) install github.com/wailsapp/wails/v2/cmd/wails@$$($(GO) list -mod=mod -m -f '{{.Version}}' github.com/wailsapp/wails/v2)
+	@touch $@
+
+# Wails builds from projectdir but launches from the working directory, so it runs inside src.
+# Naming src in reloaddirs instead would reload the whole page on each interface change.
+define WATCH_CONFIG
+const { readFileSync, writeFileSync } = require('fs')
+const { projectdir, assetdir, ...config } = JSON.parse(readFileSync('wails.json', 'utf8'))
+Object.assign(config, { 'build:dir': '../bin/watch', wailsjsdir: '../bin/watch' })
+writeFileSync('src/wails.json', JSON.stringify(config, null, 2))
+endef
+export WATCH_CONFIG
+
+.PHONY: watch
+watch:
+	@$(GUARD)
+	@$(MAKE) $(WAILS)
+	@[ -f src/views/dist/index.html ] || $(MAKE) view-build
+	@node -e "$$WATCH_CONFIG"
+	cd src && ELDEN_GUIDE_ROOT="$${ELDEN_GUIDE_ROOT:-$(CURDIR)}" ../bin/wails dev -m -nosyncgomod -s -skipbindings -tags webkit2_41
 
 deps:
 	$(GO) mod tidy

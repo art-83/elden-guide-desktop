@@ -33,6 +33,7 @@
 /out/
 
 # Wails binaries and generated bindings
+/src/wails.json
 /build/bin/
 /src/core/launcher/embedded/*.dll
 /build/me3/*
