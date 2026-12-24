@@ -26,6 +26,9 @@ func NewSystemScanner() *Scanner {
 
 const SaveFilename = "ER0000.sl2"
 
+// LauncherSaveFilename keeps sessions opened by the app apart from the regular save.
+const LauncherSaveFilename = "BeaconTest.sl2"
+
 type EldenRingPaths struct {
 	GameDirectories []string `json:"gameDirectories"`
 	SaveDirectories []string `json:"saveDirectories"`
@@ -96,7 +99,9 @@ func (s *Scanner) find(ctx context.Context) EldenRingPaths {
 		accounts, _ := os.ReadDir(dir)
 		for _, account := range accounts {
 			if account.IsDir() {
-				addMatch(&paths.SaveDirectories, filepath.Join(dir, account.Name()), SaveFilename)
+				for _, name := range []string{SaveFilename, LauncherSaveFilename} {
+					addMatch(&paths.SaveDirectories, filepath.Join(dir, account.Name()), name)
+				}
 			}
 		}
 	}

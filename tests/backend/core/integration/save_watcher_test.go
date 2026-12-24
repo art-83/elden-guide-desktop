@@ -87,3 +87,42 @@ func TestWatchSave(t *testing.T) {
 		t.Fatal("watcher did not stop")
 	}
 }
+
+func TestWatchFollowsTheLastWrittenSave(t *testing.T) {
+	dir := t.TempDir()
+	regular, session := filepath.Join(dir, "ER0000.sl2"), filepath.Join(dir, "BeaconTest.sl2")
+	clock := time.Now().Add(-time.Hour)
+	write := func(path, name string) {
+		t.Helper()
+		clock = clock.Add(time.Minute)
+		if err := errors.Join(os.WriteFile(path, []byte(name), 0600), os.Chtimes(path, clock, clock)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(session, "older session")
+	write(regular, "regular")
+	w := savewatcher.New(t.Context(), &watchReader{}, 10*time.Millisecond)
+	w.WatchIfIdle(regular, session)
+	expect := func(name string, unavailable bool) {
+		t.Helper()
+		for end := time.Now().Add(3 * time.Second); time.Now().Before(end); time.Sleep(5 * time.Millisecond) {
+			s := w.Snapshot()
+			if len(s.Characters) == 1 && s.Characters[0].Name == name && s.Unavailable == unavailable {
+				return
+			}
+		}
+		t.Fatalf("expected %q: %+v", name, w.Snapshot())
+	}
+	expect("regular", false)
+	write(session, "session")
+	expect("session", false)
+	write(session, "partial")
+	expect("session", true)
+	write(regular, "regular again")
+	expect("regular again", false)
+	if err := os.Remove(regular); err != nil {
+		t.Fatal(err)
+	}
+	write(session, "only session")
+	expect("only session", false)
+}

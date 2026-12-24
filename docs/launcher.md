@@ -8,7 +8,7 @@ Each launch copies the library to a private session directory under the user cac
 
 The launcher polls every 500 ms, or every 250 ms during startup and shutdown. While the game runs, the button keeps its original size. Hover or focus it to see Stop game. This sends a normal window close request through the loaded library after checking for an active character. After two seconds, the launcher forcibly terminates the Elden Ring process that still has the exact session library mapped and checks for exit. Unsaved progress may be lost. The open_game and close_game MCP tools use this same launcher and take no arguments. Games opened outside the launcher cannot be stopped here.
 
-The profile uses the separate save `BeaconTest.sl2`. Progress made there does not reach `ER0000.sl2`, and the profile page still reads the latter. Opening the game from Steam skips me3 and the library, and starts Easy Anti-Cheat as usual.
+The profile uses the separate save `BeaconTest.sl2`. Progress made there does not reach `ER0000.sl2`. The profile, the map and Melina follow whichever of the two files was written last. Opening the game from Steam skips me3 and the library, and starts Easy Anti-Cheat as usual.
 
 ## Beacon requests
 

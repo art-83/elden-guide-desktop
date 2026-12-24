@@ -60,6 +60,10 @@ func TestFindEldenRing(t *testing.T) {
 	for _, dir := range saves {
 		write(filepath.Join(dir, "ER0000.sl2"), "")
 	}
+	write(filepath.Join(saves[0], "BeaconTest.sl2"), "")
+	launched := filepath.Join(proton, "EldenRing/350")
+	saves = append(saves, launched)
+	write(filepath.Join(launched, "BeaconTest.sl2"), "")
 	write(filepath.Join(roaming, "EldenRing/400/ER0000.sl2.bak"), "")
 	got := <-scanner.Scan(t.Context())
 	if !slices.Equal(got.GameDirectories, []string{game}) || !slices.Equal(got.SaveDirectories, saves) {

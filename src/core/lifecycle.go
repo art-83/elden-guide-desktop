@@ -69,7 +69,8 @@ var start = sync.OnceValues(func() (*Lifecycle, error) {
 	go func() {
 		paths := <-scanner.Scan(ctx)
 		if ctx.Err() == nil && len(paths.SaveDirectories) == 1 {
-			watcher.WatchIfIdle(filepath.Join(paths.SaveDirectories[0], gamepath.SaveFilename))
+			dir := paths.SaveDirectories[0]
+			watcher.WatchIfIdle(filepath.Join(dir, gamepath.SaveFilename), filepath.Join(dir, gamepath.LauncherSaveFilename))
 		}
 	}()
 	root := wiki.Root()

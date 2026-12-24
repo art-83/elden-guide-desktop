@@ -18,7 +18,7 @@ type Snapshot = models.SaveSnapshot
 type SaveWatcher struct {
 	reader  contracts.SaveReader
 	mu      sync.RWMutex
-	path    string
+	paths   []string
 	state   Snapshot
 	updates chan struct{}
 	done    chan struct{}
@@ -36,18 +36,37 @@ func New(ctx context.Context, reader contracts.SaveReader, interval time.Duratio
 func (w *SaveWatcher) Watch(path string) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if path != w.path {
-		w.path = path
+	var paths []string
+	if path != "" {
+		paths = []string{path}
+	}
+	if !slices.Equal(paths, w.paths) {
+		w.paths = paths
 		w.state = Snapshot{}
 	}
 }
 
-func (w *SaveWatcher) WatchIfIdle(path string) {
+// WatchIfIdle follows whichever of the given saves was written last.
+func (w *SaveWatcher) WatchIfIdle(paths ...string) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if w.path == "" {
-		w.path = path
+	if len(w.paths) == 0 {
+		w.paths = slices.Clone(paths)
 	}
+}
+
+func newest(paths []string) string {
+	if len(paths) == 0 {
+		return ""
+	}
+	selected := paths[0]
+	var latest time.Time
+	for _, path := range paths {
+		if info, err := os.Stat(path); err == nil && info.Mode().IsRegular() && info.ModTime().After(latest) {
+			selected, latest = path, info.ModTime()
+		}
+	}
+	return selected
 }
 
 func (w *SaveWatcher) Done() <-chan struct{} { return w.done }
@@ -91,9 +110,10 @@ func (w *SaveWatcher) run(ctx context.Context, interval time.Duration) {
 		case <-ticker.C:
 		}
 		w.mu.RLock()
-		path := w.path
+		paths := w.paths
 		ready := !w.state.UpdatedAt.IsZero() && !w.state.Unavailable
 		w.mu.RUnlock()
+		path := newest(paths)
 		if path != lastPath {
 			lastPath, previous, loaded = path, nil, nil
 		}
@@ -127,7 +147,7 @@ func (w *SaveWatcher) run(ctx context.Context, interval time.Duration) {
 func (w *SaveWatcher) publish(path string, chars []models.Character, valid bool) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if path != w.path || (!valid && w.state.Unavailable) {
+	if !slices.Contains(w.paths, path) || (!valid && w.state.Unavailable) {
 		return
 	}
 	if valid {

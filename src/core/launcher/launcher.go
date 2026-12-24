@@ -12,12 +12,12 @@ import (
 	"sync"
 	"time"
 
+	"github.com/art-83/elden-guide-desktop/src/core/gamepath"
 	"github.com/art-83/elden-guide-desktop/src/models"
 )
 
 const (
 	library     = "elden_guide_beacon.dll"
-	saveFile    = "BeaconTest.sl2"
 	executable  = "eldenring.exe"
 	profileName = "session.me3"
 	// Another app instance may have staged files that the game has not opened yet.
@@ -228,7 +228,7 @@ func (l *Launcher) command(session string) (*exec.Cmd, *os.File, error) {
 		return nil, nil, err
 	}
 	profile := filepath.Join(session, profileName)
-	text := fmt.Sprintf("profileVersion = \"v1\"\nsavefile = %q\nstart_online = false\n\n[[supports]]\ngame = \"eldenring\"\n\n[[natives]]\npath = '%s'\n", saveFile, target)
+	text := fmt.Sprintf("profileVersion = \"v1\"\nsavefile = %q\nstart_online = false\n\n[[supports]]\ngame = \"eldenring\"\n\n[[natives]]\npath = '%s'\n", gamepath.LauncherSaveFilename, target)
 	if err := os.WriteFile(profile, []byte(text), 0o600); err != nil {
 		return nil, nil, err
 	}
