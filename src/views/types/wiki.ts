@@ -28,6 +28,7 @@ export type Location = {
   profile?: boolean
   melina?: boolean
   library?: boolean
+  setup?: boolean
   slot?: number
   mapTarget?: string
   folder?: string

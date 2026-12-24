@@ -8,6 +8,7 @@ import {
   House,
   Map as MapIcon,
   MessagesSquare,
+  Settings2,
   Star,
   UserRound,
 } from '@lucide/vue'
@@ -47,6 +48,10 @@ const {
       <button :class="{ active: current.library }"
         @click="!current.library && go({ library: true })">
         <Database />{{ t('Gerenciar wikis', 'Manage wikis') }}
+      </button>
+      <button :class="{ active: current.setup }"
+        @click="!current.setup && go({ setup: true })">
+        <Settings2 />{{ t('Configuração inicial', 'Initial setup') }}
       </button>
       <button class="history-open" @click="go({melina:true})"><MessagesSquare/>Melina</button>
     </nav>

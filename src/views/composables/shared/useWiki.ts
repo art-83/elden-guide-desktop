@@ -58,7 +58,10 @@ function createWiki() {
     if (innerWidth <= 740) sidebar.value = false
     document.documentElement.lang = language
     try {
-      if (current.value.melina || (current.value.profile || current.value.library) && !reload) {
+      if (
+        current.value.melina ||
+        (current.value.profile || current.value.library || current.value.setup) && !reload
+      ) {
         return
       }
       if (reload || !build.value) {

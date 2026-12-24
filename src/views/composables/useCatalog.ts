@@ -11,7 +11,7 @@ export function useCatalog(lang: Ref<Language>, current: Ref<Location>, stars: R
   const isHome = computed(
     () =>
       path.value === '.' && !current.value.profile && !current.value.melina &&
-      !current.value.library &&
+      !current.value.library && !current.value.setup &&
       !current.value.favorites &&
       !current.value.search && !current.value.id,
   )

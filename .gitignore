@@ -37,6 +37,7 @@
 /build/bin/
 /src/core/launcher/embedded/*.dll
 /build/me3/
+/build/.install-*/
 /build/windows/*.exe
 /src/views/wailsjs/
 

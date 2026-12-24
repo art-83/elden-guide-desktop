@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import MelinaPage from './MelinaPage.vue'
 import MelinaButton from '../components/MelinaButton.vue'
 import { provideWiki } from '../composables/shared/useWiki'
@@ -7,6 +8,8 @@ import GameLauncher from '../components/GameLauncher.vue'
 import WikiHeader from '../components/WikiHeader.vue'
 import ProfilePage from './ProfilePage.vue'
 import LibraryPage from './LibraryPage.vue'
+import SetupPage from './SetupPage.vue'
+import { opensSetup, pendingStep } from '../utils/setup'
 import MapPage from './MapPage.vue'
 import ArticlePage from './ArticlePage.vue'
 import HomePage from './HomePage.vue'
@@ -28,6 +31,11 @@ const {
   current,
   isHome,
 } = provideWiki()
+const stop = watch(loading, (busy) => {
+  if (busy) return
+  stop()
+  if (isHome.value && opensSetup(pendingStep(), !!build.value)) go({ setup: true })
+}, { flush: 'post' })
 </script>
 <template>
   <MelinaPage v-if="current.melina" />
@@ -39,6 +47,7 @@ const {
       <main @tabchange="track" ref="content" @scroll.passive="track" @click="query = ''">
         <ProfilePage v-if="current.profile" />
         <LibraryPage v-else-if="current.library" />
+        <SetupPage v-else-if="current.setup" />
         <div v-else-if="loading" class="notice">{{ t('Carregando…', 'Loading…') }}</div>
         <div v-else-if="error" class="notice">
         {{ error }}<button @click="render(true)">{{ t('Tentar novamente', 'Retry') }}</button>
@@ -52,7 +61,7 @@ const {
         <CategoryPage v-else />
       </main>
     </div>
-    <div class="launcher-controls">
+    <div v-if="!current.setup" class="launcher-controls">
       <MelinaButton />
       <GameLauncher />
     </div>

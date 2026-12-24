@@ -468,6 +468,146 @@ h2 {
   margin-left: auto;
   color: var(--gold);
 }
+.setup {
+  max-width: 860px;
+}
+.setup p {
+  margin: 0 0 18px;
+  line-height: 1.5;
+}
+.setup-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 0 0 26px;
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+.setup-steps button {
+  gap: 9px;
+  padding: 4px 0;
+  background: none;
+  color: var(--muted);
+}
+.setup-steps button[aria-current] {
+  color: var(--gold);
+}
+.setup i {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 600 12px var(--font-sans);
+}
+.setup i svg {
+  width: 14px;
+}
+.setup-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--gold);
+}
+.setup-action,
+.setup-card-head button,
+.setup-summary button {
+  gap: 9px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  background: var(--rail);
+}
+.setup-action + p {
+  margin-top: 24px;
+}
+.setup-card {
+  margin: 0 0 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--rail);
+}
+.setup-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+}
+.setup-card h3 {
+  margin: 0;
+  font: 500 18px var(--serif);
+}
+.setup-card h3 small {
+  display: inline;
+  margin-left: 8px;
+}
+.setup-status {
+  flex: 1;
+  color: var(--muted);
+}
+.setup-status.ready {
+  color: #8fc79a;
+}
+.setup-status:is(.missing,.signed_out,.failed) {
+  color: #e0b268;
+}
+.setup-card ol {
+  margin: 14px 0;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.setup-card li {
+  margin-bottom: 10px;
+}
+.setup-command {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 5px;
+  padding: 4px 4px 4px 12px;
+  border: 1px solid var(--line);
+  background: #0005;
+}
+.setup-command code {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.setup-link {
+  gap: 8px;
+  padding: 0;
+  background: none;
+  color: var(--gold);
+}
+.setup-summary {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.setup-summary li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 58px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.setup-summary li.ready {
+  color: inherit;
+}
+.setup-summary li.ready i {
+  color: var(--gold);
+}
+.setup-summary span {
+  flex: 1;
+}
+.modal-actions .primary {
+  border-color: var(--gold);
+  color: var(--gold);
+}
 .modal {
   width: min(440px, calc(100vw - 48px));
   margin: auto;
@@ -505,7 +645,7 @@ h2 {
   color: #e58a7b;
   border-color: currentColor;
 }
-.modal progress {
+:is(.modal,.setup) progress {
   display: block;
   width: 100%;
   height: 8px;
@@ -514,13 +654,13 @@ h2 {
   background: #0006;
   appearance: none;
 }
-.modal progress::-webkit-progress-bar {
+:is(.modal,.setup) progress::-webkit-progress-bar {
   background: transparent;
 }
-.modal progress::-webkit-progress-value {
+:is(.modal,.setup) progress::-webkit-progress-value {
   background: var(--gold);
 }
-.modal progress:indeterminate {
+:is(.modal,.setup) progress:indeterminate {
   background: linear-gradient(90deg, transparent, var(--gold), transparent) no-repeat 0 / 40% 100%
     #0006;
   animation: importing 1.4s ease-in-out infinite alternate;

@@ -10,6 +10,10 @@ The lifecycle injects providers behind `contracts.VoiceProvider`. A successful o
 
 The round call button opens the provider picker. The OpenAI and Antigravity icons come from [Lobe Icons](https://github.com/lobehub/lobe-icons) under the [MIT license](../static/icons/melina/LICENSE-icons.txt).
 
+### Provider check
+
+**Initial setup** in the sidebar runs `codex --version` and `codex login status`, or `agy --version` and `agy login --status`, to report whether each provider works. It installs neither. Missing steps show the commands from the official [Codex](https://learn.chatgpt.com/docs/codex/cli) and [Antigravity](https://antigravity.google/docs/cli/install) documentation. The app also looks in the default folders of both installers, so a provider installed while it is open works without a restart.
+
 ### Experimental Antigravity provider
 
 Melina requests `gemini-4-neon-xhigh` for the [reasoning agent](https://antigravity.google/docs/models/) in this session only. This can increase startup time and quota usage. [Gemini Live](https://antigravity.google/docs/voice-mode/) still handles speech recognition and spoken replies.

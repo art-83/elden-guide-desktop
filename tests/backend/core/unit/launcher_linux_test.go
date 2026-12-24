@@ -340,3 +340,26 @@ func TestStopGameGracefulExit(t *testing.T) {
 		t.Fatal("normal shutdown waited for force timeout")
 	}
 }
+
+func TestLauncherFindsGameInstalledLater(t *testing.T) {
+	root, cache := launcherFiles(t, "exit 0")
+	var steam []string
+	searches := 0
+	l := launcher.New(launcher.Options{Root: root, Cache: cache, Game: newFakeGame(t), Library: []byte("synthetic library"),
+		Find: func() []string { searches++; return steam }})
+	if l.GameFound() || l.State().Status != models.LaunchDirectory {
+		t.Fatal("found a missing game")
+	}
+	steam = []string{"/steam/game"}
+	for range 2 {
+		if !l.GameFound() {
+			t.Fatal("missed the installed game")
+		}
+	}
+	if searches != 2 {
+		t.Fatal("unexpected searches:", searches)
+	}
+	if l.State().Status != models.LaunchIdle {
+		t.Fatal(l.State())
+	}
+}

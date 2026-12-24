@@ -1,8 +1,8 @@
 # Game launcher
 
-The button in the lower right corner opens Elden Ring through [me3](https://github.com/garyttierney/me3) with the [beacon library](../src/native/beacon_mod/README.md). Extract the me3 release for the current system into `build/me3/`. Run `make beacon-mod` before building the desktop to embed the library. The button is hidden when either is missing.
+The button in the lower right corner opens Elden Ring through [me3](https://github.com/garyttierney/me3) with the [beacon library](../src/native/beacon_mod/README.md). **Initial setup** in the sidebar downloads the pinned me3 release from GitHub, checks its SHA-256 digest and copies the program files and licenses to `build/me3/`. You can also extract the release there yourself. An existing me3 is never replaced. Run `make beacon-mod` before building the desktop to embed the library. The button is hidden when either is missing.
 
-The app looks for the game in the Steam libraries on Linux and Windows. If it finds nothing, the button asks for the game folder and stores the choice in `elden-guide/launcher.json` under the user configuration directory.
+The app looks for the game in the Steam libraries on Linux and Windows. If it finds nothing, the button and **Initial setup** ask for the game folder. The app stores the choice in `elden-guide/launcher.json` under the user configuration directory.
 
 Each launch copies the library to a private session directory under the user cache and creates a me3 profile with online play disabled. The app never writes to the game directory. The status reports active beacons only after the library is mapped in the game process. A separate process of the same executable waits for the game to close, removes the session and keeps the last `beacon.log`. It does so even if the app closes first. If that process is interrupted, the next start removes sessions older than five minutes while no game is running.
 

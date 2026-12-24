@@ -16,12 +16,20 @@ const host = globalThis as typeof globalThis & {
       }
     }
   }
-  runtime?: { WindowSetAlwaysOnTop(value: boolean): void; Quit(): void }
+  runtime?: {
+    WindowSetAlwaysOnTop(value: boolean): void
+    Quit(): void
+    BrowserOpenURL(url: string): void
+    ClipboardSetText(text: string): Promise<boolean>
+  }
 }
 export const assistantWindow = !!host.go?.desktop?.Melina
 export const updateOverlay = ({ x, y, width, height }: OverlayBox, pinned: boolean) =>
   host.go?.desktop?.Melina?.Overlay?.(x, y, width, height, pinned) ?? false
 export const pinWindow = (value: boolean) => host.runtime?.WindowSetAlwaysOnTop(value)
+export const openPage = (url: string) => host.runtime?.BrowserOpenURL(url)
+export const copyText = (text: string) =>
+  host.runtime?.ClipboardSetText(text).catch(() => false) ?? Promise.resolve(false)
 export const closeAssistant = () => host.runtime?.Quit()
 export function execute<T>(method: string, args: unknown[]): Promise<T> {
   const bridge = host.go?.desktop?.Melina ?? host.go?.functions?.FunctionInterface

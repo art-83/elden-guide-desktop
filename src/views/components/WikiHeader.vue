@@ -56,7 +56,7 @@ const {
         <span>{{ c.title }}</span>
       </button></template>
       <template v-if="!current.folder"
-      ><ChevronRight /><span :title="page?.title">{{ current.profile ? t('Meu Perfil','My Profile') : current.library ? t('Gerenciar wikis','Manage wikis') : page?.title ?? (current.favorites ? favorites : (current.search ?? home)) }}</span></template>
+      ><ChevronRight /><span :title="page?.title">{{ current.profile ? t('Meu Perfil','My Profile') : current.library ? t('Gerenciar wikis','Manage wikis') : current.setup ? t('Configuração inicial','Initial setup') : page?.title ?? (current.favorites ? favorites : (current.search ?? home)) }}</span></template>
     </div>
     <div class="finder">
       <form @submit.prevent="search">

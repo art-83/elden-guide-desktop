@@ -78,11 +78,13 @@ func New(o Options) *Launcher {
 func (l *Launcher) me3() string { return filepath.Join(l.root, "build", "me3", "bin", me3Name) }
 
 func (l *Launcher) available() bool {
-	if l.game == nil || l.cache == "" || len(l.dll) == 0 {
-		return false
-	}
+	library, me3 := l.Requirements()
+	return l.game != nil && l.cache != "" && library && me3
+}
+
+func (l *Launcher) Requirements() (library, me3 bool) {
 	info, err := os.Stat(l.me3())
-	return err == nil && info.Mode().IsRegular()
+	return len(l.dll) > 0, err == nil && info.Mode().IsRegular()
 }
 
 // UsePicker sets the directory dialog once the desktop window is ready.
@@ -118,6 +120,16 @@ func (l *Launcher) locate() bool {
 	}
 	l.standard = l.find != nil && len(l.find()) > 0
 	return l.standard || l.custom != ""
+}
+
+// GameFound searches again after a miss, because the game may have been installed since.
+func (l *Launcher) GameFound() bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if !l.standard && l.custom == "" {
+		l.searched = false
+	}
+	return l.locate()
 }
 
 func (l *Launcher) ChooseDirectory() error {

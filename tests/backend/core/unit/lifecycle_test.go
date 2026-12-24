@@ -45,6 +45,14 @@ func TestLifecycleBindings(t *testing.T) {
 	if _, err := gateway.Execute("game.launch", nil); err == nil {
 		t.Fatal("launch accepted without files")
 	}
+	found, err := gateway.Execute("setup.state", nil)
+	if setup, ok := found.(models.SetupState); err != nil || !ok || setup.Launcher {
+		t.Fatalf("unexpected setup state: %v %v", found, err)
+	}
+	check, err := gateway.Execute("setup.check_assistant", []any{"codex"})
+	if result, ok := check.(models.AssistantCheck); err != nil || !ok || result.Status != models.AssistantMissing {
+		t.Fatalf("unexpected assistant check: %v %v", check, err)
+	}
 	got, err := gateway.Execute("save.snapshot", nil)
 	if err != nil {
 		t.Fatal(err)

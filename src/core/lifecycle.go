@@ -24,6 +24,7 @@ import (
 	"github.com/art-83/elden-guide-desktop/src/core/launcher"
 	"github.com/art-83/elden-guide-desktop/src/core/savereader"
 	"github.com/art-83/elden-guide-desktop/src/core/savewatcher"
+	"github.com/art-83/elden-guide-desktop/src/core/setup"
 	"github.com/art-83/elden-guide-desktop/src/core/wiki"
 	"github.com/art-83/elden-guide-desktop/src/core/wiki/bundle"
 	"github.com/art-83/elden-guide-desktop/src/core/wiki/images"
@@ -32,6 +33,7 @@ import (
 	"github.com/art-83/elden-guide-desktop/src/services/game"
 	"github.com/art-83/elden-guide-desktop/src/services/inventory"
 	"github.com/art-83/elden-guide-desktop/src/services/save"
+	setupservice "github.com/art-83/elden-guide-desktop/src/services/setup"
 	chat "github.com/art-83/elden-guide-desktop/src/services/voice"
 	wikiserver "github.com/art-83/elden-guide-desktop/src/services/wiki"
 	"github.com/art-83/elden-guide-desktop/src/services/world"
@@ -41,6 +43,7 @@ import (
 type Lifecycle struct {
 	images     *images.Library
 	installer  *bundle.Installer
+	me3        *setup.Installer
 	radarDone  chan struct{}
 	history    *history.Store
 	tools      *sdk.Server
@@ -122,12 +125,14 @@ var start = sync.OnceValues(func() (*Lifecycle, error) {
 		options.Settings = filepath.Join(dir, "elden-guide", "launcher.json")
 	}
 	play := launcher.New(options)
+	me3 := setup.NewInstaller(filepath.Join(root, "build", "me3"), setup.Me3(), nil)
 	gametools.RegisterOpenGame(tools, play)
 	gametools.RegisterCloseGame(tools, play)
 
 	var window *assistant.Window
 	app := &Lifecycle{
 		installer: installer,
+		me3:       me3,
 		images:    images.NewLibrary(ctx, root, store, settings.ImageDownloads),
 		radarDone: make(chan struct{}),
 		history:   archive,
@@ -145,6 +150,11 @@ var start = sync.OnceValues(func() (*Lifecycle, error) {
 			"game.stop":                  game.Stop{Context: ctx, Launcher: play},
 			"game.choose_directory":      game.ChooseDirectory{Launcher: play},
 			"game.state":                 game.State{Launcher: play},
+			"setup.state":                setupservice.State{Launcher: play, Installer: me3, Probe: setup.Probe{}},
+			"setup.check_assistant":      setupservice.CheckAssistant{Context: ctx, Probe: setup.Probe{}},
+			"setup.install_launcher":     setupservice.InstallLauncher{Context: ctx, Installer: me3},
+			"setup.progress":             setupservice.Progress{Installer: me3},
+			"setup.cancel":               setupservice.Cancel{Installer: me3},
 			"conversations.list":         chat.ListConversations{Store: conversations},
 			"conversations.read":         chat.ReadConversation{Store: conversations},
 			"conversations.delete":       chat.DeleteConversation{Store: conversations},
@@ -225,6 +235,7 @@ func (l *Lifecycle) Shutdown() {
 	l.cancel()
 	<-l.radarDone
 	l.installer.Wait()
+	l.me3.Wait()
 	l.assistant.Wait()
 	l.voice.Stop()
 	if l.history != nil {

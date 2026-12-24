@@ -42,6 +42,8 @@ make dev
 
 `make full-setup` installs the tools, the Go and frontend dependencies, the Git hooks and the encoder for semantic search, which downloads a model of about 470 MB. It never creates or replaces a wiki. Import one in **Manage wikis**. If the wiki you use has no vectors, run `make full-setup` again, or `make wiki-embed`, to add them. For the desktop alone, without Python, run `make install` instead.
 
+On a first run without a wiki, the app opens **Initial setup**. It imports a wiki, installs me3 to launch the game, asks for the game folder when Steam does not list it and checks the voice providers. Every step can be skipped, nothing is downloaded without a click, and the page stays in the sidebar.
+
 Run `make doctor` at any time for a read-only prerequisite check. It lists missing commands, desktop libraries, wiki files and model assets. Errors block the selected operation. Warnings describe optional features. The check does not authenticate Codex, inspect database contents or run model inference.
 
 The same guard runs automatically before `make install`, `make full-setup`, `make dev` and `make watch`. A missing wiki database only causes a warning.
