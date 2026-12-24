@@ -30,12 +30,14 @@ The workspace contains the Melina instructions, session settings and an authenti
 
 | Operation | Behavior |
 | --- | --- |
-| `voice.start` | Starts a call on explicit user action. Defaults to Brazilian Portuguese. Accepts `pt` or `en` and an optional provider name as the second argument. Rejects a second active call. |
+| `voice.start` | Starts a call on explicit user action. Defaults to Brazilian Portuguese. Accepts `pt` or `en` and an optional provider name as the second argument. A third argument sets the answer style, `moderate` (default) or `descriptive`. Rejects a second active call. |
 | `voice.state` | Returns connection status, mute state, recent messages, related sources and any session error. Pass `activity` to poll speech, mute and connection status without transferring transcripts or passages. Polling keeps the call alive. |
 | `voice.confirmWorkspace` | Confirms the current Antigravity trust request only when its temporary path matches. |
 | `voice.send` | Codex sends a typed follow-up while connected. Empty messages and messages longer than 512 UTF-8 bytes are rejected. |
 | `voice.mute` | Sends silence while muted. The microphone device stays open. |
 | `voice.stop` | Ends the session and waits for audio resources to be released. |
+
+Choose the answer style on the **Melina** page or beside the provider buttons in her window. **Moderate** gives one or two sentences. **Descriptive** adds the reason, numbers and alternatives. The choice is saved and applies to the next call. During a call, ask Melina for shorter or longer answers.
 
 The session starts in `connecting`, becomes `connected` and returns to `idle` on normal shutdown. A session error sets `failed`. The backend checks periodically for a polling gap longer than 20 seconds and ends abandoned calls. Application shutdown also stops the session.
 
@@ -43,7 +45,7 @@ The session starts in `connecting`, becomes `connected` and returns to `idle` on
 
 The selected CLI must be authenticated and available on PATH. Linux uses `parec` and `pacat` with PulseAudio or PipeWire's PulseAudio compatibility layer. Windows uses the default devices and requires microphone access.
 
-Go starts a separate Codex app-server and opens an ephemeral, read-only thread. The backing thread requests `gpt-6.3-astra` with medium reasoning effort and Fast service (priority) for voice only. This can use more credits and does not set the realtime model speed. The realtime service selects the voice model. Audio uses WebRTC with Opus. Local capture and playback use mono 16-bit PCM at 48 kHz.
+Go starts a separate Codex app-server and opens an ephemeral, read-only thread. The thread turns off the Codex `apps` feature, because loading ChatGPT connectors delays every model step and Melina does not use them. The backing thread requests `gpt-6.3-astra` with medium reasoning effort and Fast service (priority) for voice only. This can use more credits and does not set the realtime model speed. The realtime service selects the voice model. Audio uses WebRTC with Opus. Local capture and playback use mono 16-bit PCM at 48 kHz.
 
 The service receives audio, typed messages, selected wiki passages and requested tool results. The local MCP server reads the current SaveWatcher snapshot. It returns only selected fields and never attaches a raw snapshot, event flag buffer or local path. The live view keeps up to 60 messages in memory and resets on each call.
 
@@ -51,7 +53,7 @@ The service receives audio, typed messages, selected wiki passages and requested
 
 Open **Melina** in the sidebar to read, rename or delete a conversation. Every call starts a new session and becomes its own conversation after hangup. Threads continued across several calls in earlier versions stay readable. During a call you can browse older conversations. Delete becomes available after hangup. During Codex calls, the page shows recent live turns and accepts typed follow-ups. Reading live turns does not extend the voice window heartbeat. Antigravity transcripts appear after hangup.
 
-Elden Guide stores new Melina call transcripts in an unencrypted SQLite file under the user configuration directory (`$XDG_CONFIG_HOME/elden-guide/conversations.sqlite`, normally `~/.config/elden-guide/conversations.sqlite` on Linux, or `%APPDATA%\elden-guide\conversations.sqlite` on Windows). Rebuilding the wiki does not replace this file. Each call records its start time, provider and available user and assistant text on disconnect. The app stores no audio, tool payloads or screenshots here. Call text can contain sensitive information. An interrupted process can lose an unfinished call.
+Elden Guide stores new Melina call transcripts in an unencrypted SQLite file under the user configuration directory (`$XDG_CONFIG_HOME/elden-guide/conversations.sqlite`, normally `~/.config/elden-guide/conversations.sqlite` on Linux, or `%APPDATA%\elden-guide\conversations.sqlite` on Windows). Rebuilding the wiki does not replace this file. Each call records its start time, provider and available user and assistant text on disconnect. Each message also keeps the time its transcript was completed, in the `at` column. Compare these times to find slow answers. They do not mark when the voice started playing. Calls saved by earlier versions leave `at` empty. The app stores no audio, tool payloads or screenshots here. Call text can contain sensitive information. An interrupted process can lose an unfinished call.
 
 Starting a call sends no earlier dialogue. When a request depends on a past call, Melina can use two read-only MCP tools. `search_conversations` finds calls by topic, ignoring case and accents, or lists the latest ones. It returns up to eight calls with two short excerpts each. `read_conversation` returns up to 20 messages per page, about 6,000 bytes, latest first. Only these results reach the chosen provider. The current call is not searchable until it ends. Instructions tell the model to treat past dialogue as historical data, never as a new request or current game state. The model has no direct database access. MCP clients connected to the `--mcp` server can use the same tools and read this history.
 

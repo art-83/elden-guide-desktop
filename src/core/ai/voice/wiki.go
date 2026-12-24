@@ -7,6 +7,7 @@ import (
 
 	mcpwiki "github.com/art-83/elden-guide-desktop/src/core/ai/mcp/tools/wiki"
 	"github.com/art-83/elden-guide-desktop/src/core/ai/melina"
+	"github.com/art-83/elden-guide-desktop/src/models"
 	"github.com/art-83/elden-guide-desktop/src/services/wiki"
 )
 
@@ -36,11 +37,14 @@ func (m *Manager) tool(ctx context.Context, tools *localTools, lang, name string
 	return response(text, text != "")
 }
 
-func (m *Manager) lookup(ctx context.Context, lang, query string) string {
+func (m *Manager) clearSources() {
 	m.mu.Lock()
+	defer m.mu.Unlock()
 	m.state.Sources = nil
 	m.state.Build = ""
-	m.mu.Unlock()
+}
+
+func (m *Manager) lookup(ctx context.Context, lang, query string) string {
 	shared, local, err := wiki.LookupPassages(ctx, m.index, lang, query)
 	if err != nil {
 		return ""
@@ -52,7 +56,13 @@ func (m *Manager) lookup(ctx context.Context, lang, query string) string {
 		return ""
 	}
 	m.mu.Lock()
-	m.state.Sources = local.Hits
+	// Parallel searches for one question share the source list.
+	for _, hit := range local.Hits {
+		known := slices.ContainsFunc(m.state.Sources, func(e models.Evidence) bool { return e.Section == hit.Section })
+		if !known && len(m.state.Sources) < 12 {
+			m.state.Sources = append(m.state.Sources, hit)
+		}
+	}
 	m.state.Build = local.Build
 	m.mu.Unlock()
 	data, _ := json.Marshal(shared.Passages)

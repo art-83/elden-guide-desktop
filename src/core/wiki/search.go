@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/art-83/elden-guide-desktop/src/models"
@@ -196,6 +197,14 @@ func (s *Store) lexical(ctx context.Context, q models.WikiQuery, tokens []string
 	return hits, nil
 }
 
+// semanticBudget leaves time for text results while the encoder loads.
+func semanticBudget(ctx context.Context) (context.Context, context.CancelFunc) {
+	if deadline, ok := ctx.Deadline(); ok {
+		return context.WithTimeout(ctx, time.Until(deadline)/2)
+	}
+	return context.WithCancel(ctx)
+}
+
 func (s *Store) semantic(ctx context.Context, q models.WikiQuery) ([]models.Evidence, error) {
 	if s.vector == nil {
 		return nil, errors.New("missing encoder")
@@ -372,13 +381,19 @@ func (s *Store) Search(ctx context.Context, q models.WikiQuery) (models.WikiResu
 		}
 	}
 	if result.Mode == "vector" || result.Mode == "hybrid" {
-		vec, err = s.semantic(ctx, q)
+		limited, stop := semanticBudget(ctx)
+		vec, err = s.semantic(limited, q)
+		slow := limited.Err() != nil
+		stop()
 		if ctx.Err() != nil {
 			return result, ctx.Err()
 		}
 		if err != nil {
 			result.Mode = "lexical"
 			result.Warning = "Vector search unavailable. Run make rag-install and make wiki-embed. Showing text results."
+			if slow {
+				result.Warning = "Vector search is still loading. Showing text results."
+			}
 		}
 	}
 	if result.Mode != "vector" && q.Mode != "adaptive" {

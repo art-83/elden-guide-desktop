@@ -2614,6 +2614,10 @@ button.melina-button:hover:not(:disabled) {
 #melina .provider-toggle {
   color: #f1cd93;
 }
+#melina .answer-style[aria-pressed=true] {
+  color: #f1cd93;
+  background: #caa75526;
+}
 #melina .dismiss {
   width: 23px;
   color: #bbb5aa;

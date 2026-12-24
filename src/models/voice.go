@@ -3,6 +3,8 @@ package models
 type VoiceMessage struct {
 	Role string `json:"role"`
 	Text string `json:"text"`
+	// At is when the transcript was completed. Older calls leave it empty.
+	At string `json:"at,omitempty"`
 }
 
 type VoiceState struct {
@@ -23,4 +25,10 @@ type LiveTranscript struct {
 	Provider     string         `json:"provider"`
 	Conversation string         `json:"conversation"`
 	Messages     []VoiceMessage `json:"messages"`
+}
+
+// CallOptions are fixed when a call starts. An empty style means moderate answers.
+type CallOptions struct {
+	Language string
+	Style    string
 }

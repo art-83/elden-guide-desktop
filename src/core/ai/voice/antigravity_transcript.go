@@ -72,7 +72,10 @@ func (c *gravityCall) collect(workspace string, started time.Time) {
 	var data struct {
 		Chats []struct {
 			StartedAt time.Time
-			Lines     []struct{ Role, Text string }
+			Lines     []struct {
+				Role, Text string
+				Time       time.Time
+			}
 		}
 	}
 	body, err := os.ReadFile(path)
@@ -87,9 +90,9 @@ func (c *gravityCall) collect(workspace string, started time.Time) {
 		for _, line := range chat.Lines {
 			switch line.Role {
 			case "ROLE_USER":
-				c.message("user", line.Text)
+				c.messageAt("user", line.Text, line.Time)
 			case "ROLE_VOICE":
-				c.message("assistant", line.Text)
+				c.messageAt("assistant", line.Text, line.Time)
 			}
 		}
 	}

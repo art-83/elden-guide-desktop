@@ -52,7 +52,7 @@ func (c *gravityCall) workspace(ctx context.Context, dir, lang string) (func(), 
 			return tools.client.CallTool(ctx, &mcp.CallToolParams{Name: tool.Name, Arguments: req.Params.Arguments})
 		})
 	}
-	if err = os.WriteFile(filepath.Join(dir, "AGENTS.md"), []byte(melina.Antigravity(lang, names)), 0600); err != nil {
+	if err = os.WriteFile(filepath.Join(dir, "AGENTS.md"), []byte(melina.Antigravity(lang, c.style, names)), 0600); err != nil {
 		return nil, err
 	}
 	allow := []string{}

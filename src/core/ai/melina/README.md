@@ -7,6 +7,8 @@ Start with [AGENTS.md](AGENTS.md) for identity, answer style and evidence rules.
 | [Portuguese](prompts/pt.md) and [English](prompts/en.md) | One language per call, Brazilian Portuguese by default |
 | [Antigravity Portuguese](prompts/antigravity-pt.md) | Reinforce Brazilian Portuguese for spoken replies and delegated results after interruptions or foreign-language context |
 | [Portuguese startup](prompts/start-pt.md) and [English startup](prompts/start-en.md) | Written Antigravity session and language instruction before Live |
+| [Moderate](prompts/moderate.md) and [descriptive](prompts/descriptive.md) | Answer length chosen before the call, moderate by default. [Style](prompts/style.md) applies to both |
+| [Toolkit](prompts/toolkit.md) and [catalog](prompts/tools.md) | One line per tool available in the call. The app does not start if a skill and the catalog differ |
 | [Developer](prompts/developer.md) | Tool and action limits for the backing thread |
 | [Realtime](prompts/realtime.md) | Instructions added to the spoken session |
 | [Evidence](prompts/evidence.md) and [ambiguity](prompts/ambiguous.md) | Label each lookup result before sending it to the model |
@@ -30,8 +32,8 @@ Antigravity receives the compiled instructions in the temporary workspace. Gemin
 
 1. A completed transcript or typed follow-up runs a local lookup. A focused tool call can request more evidence. Voice binds `wiki_search` directly to the same [passage service](../../../services/wiki/passages.go) as MCP so it can use the call language and retain local source metadata.
 2. The backend selects map evidence for proximity questions or ranks wiki passages. Hybrid search combines lexical and vector rankings. A missing encoder falls back to lexical search. `WIKI_VOICE_SEARCH_MODE=adaptive` allows a Portuguese lexical shortcut. The model never opens SQLite or receives embeddings.
-3. The lookup has a four-second budget and returns up to four passages. Only title, section, heading and text leave the retrieval layer for the model. Ambiguity prompts clarification. Local paths, raw saves and internal index details stay out of the prompt.
-4. The voice bridge sends requested MCP text or an inline JPEG as evidence. The backing thread and realtime session share the same skills. The separate [text answer client](../codex/client.go) retains its citation rules.
+3. The app starts the search encoder when a call opens. The lookup has a four-second budget, uses at most half of the remaining time for vectors and returns up to four passages. If vectors are late, it returns text matches while the encoder keeps loading. Only title, section, heading and text leave the retrieval layer for the model. Ambiguity prompts clarification. Local paths, raw saves and internal index details stay out of the prompt.
+4. The instructions ask for independent reads in one parallel batch. The voice bridge runs those reads at the same time and runs each action alone. It sends requested MCP text or an inline JPEG as evidence. The backing thread and realtime session share the same skills. The separate [text answer client](../codex/client.go) retains its citation rules.
 
 See [voice behavior](../../../../docs/voice.md) and [retrieval settings](../../../../docs/hybrid-rag.md).
 

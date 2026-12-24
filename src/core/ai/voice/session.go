@@ -7,6 +7,7 @@ import (
 	"errors"
 	"os"
 	"os/exec"
+	"sync"
 	"time"
 
 	"github.com/art-83/elden-guide-desktop/src/core/ai/codex"
@@ -43,7 +44,21 @@ func (m *Manager) run(parent context.Context, lang string) error {
 		return err
 	}
 	defer tools.close()
-	prompts := melina.Compose(lang, tools.names())
+	// Tools and lookups run beside the event loop. Only the loop writes to Codex.
+	results := make(chan func() error)
+	var pending sync.WaitGroup
+	defer func() { cancel(); pending.Wait() }()
+	background := func(work func() func() error) {
+		pending.Go(func() {
+			if reply := work(); reply != nil {
+				select {
+				case results <- reply:
+				case <-ctx.Done():
+				}
+			}
+		})
+	}
+	prompts := melina.Compose(lang, m.style, tools.names())
 	pc, err := m.newPeer(ctx)
 	if err != nil {
 		return err
@@ -126,8 +141,11 @@ func (m *Manager) run(parent context.Context, lang string) error {
 			m.mu.Lock()
 			m.state.Status = "connected"
 			m.mu.Unlock()
+		case reply := <-results:
+			err = reply()
 		case text := <-m.input:
 			m.message("user", text)
+			m.clearSources()
 			if evidence := m.lookup(ctx, lang, text); evidence != "" {
 				text += "\n" + evidence
 			}
@@ -137,7 +155,10 @@ func (m *Manager) run(parent context.Context, lang string) error {
 				return errors.New("the Codex voice server disconnected")
 			}
 			if x.Method == "item/tool/call" && x.ID != nil && thread != "" && x.Params.ThreadID == thread {
-				err = enc.Encode(object{"id": x.ID, "result": m.tool(ctx, tools, lang, x.Params.Tool, x.Params.Arguments)})
+				background(func() func() error {
+					result := m.tool(ctx, tools, lang, x.Params.Tool, x.Params.Arguments)
+					return func() error { return enc.Encode(object{"id": x.ID, "result": result}) }
+				})
 				continue
 			}
 			if x.Method != "" && x.ID != nil {
@@ -164,7 +185,7 @@ func (m *Manager) run(parent context.Context, lang string) error {
 					"baseInstructions":        prompts.Base,
 					"config": object{
 						"model_reasoning_effort": codex.ReasoningEffort,
-						"features":               object{"shell_tool": false, "multi_agent": false},
+						"features":               object{"shell_tool": false, "multi_agent": false, "apps": false},
 						"mcp_servers":            object{},
 						"web_search":             "disabled"},
 				})
@@ -202,9 +223,16 @@ func (m *Manager) run(parent context.Context, lang string) error {
 					if question == "" {
 						continue
 					}
-					if evidence := m.lookup(ctx, lang, question); evidence != "" {
-						err = send("thread/realtime/appendText", object{"threadId": thread, "role": "developer", "text": evidence})
-					}
+					m.clearSources()
+					background(func() func() error {
+						evidence := m.lookup(ctx, lang, question)
+						if evidence == "" {
+							return nil
+						}
+						return func() error {
+							return send("thread/realtime/appendText", object{"threadId": thread, "role": "developer", "text": evidence})
+						}
+					})
 				}
 			}
 		}

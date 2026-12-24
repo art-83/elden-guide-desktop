@@ -1,4 +1,5 @@
 export type VoiceProvider = 'codex' | 'antigravity'
+export type AnswerStyle = 'moderate' | 'descriptive'
 
 export interface VoiceState {
   status: 'idle' | 'connecting' | 'connected' | 'failed'

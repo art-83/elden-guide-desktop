@@ -16,6 +16,7 @@ import (
 
 type Manager struct {
 	recording               *recording
+	style                   string
 	tools                   *sdk.Server
 	parent                  context.Context
 	audio                   contracts.VoiceAudio
@@ -129,21 +130,27 @@ func (m *Manager) State() models.VoiceState {
 	s.Sources = slices.Clone(s.Sources)
 	return s
 }
-func (m *Manager) message(role, text string) {
+func (m *Manager) message(role, text string) { m.messageAt(role, text, time.Now()) }
+
+func (m *Manager) messageAt(role, text string, at time.Time) {
 	text = strings.TrimSpace(text)
 	if text == "" || role != "user" && role != "assistant" {
 		return
 	}
+	line := models.VoiceMessage{Role: role, Text: text}
+	if !at.IsZero() {
+		line.At = at.UTC().Format(time.RFC3339Nano)
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.recording != nil {
-		m.recording.lines = append(m.recording.lines, models.VoiceMessage{Role: role, Text: text})
+		m.recording.lines = append(m.recording.lines, line)
 	}
 	list := m.state.Messages
 	if len(list) >= 60 {
 		list = list[len(list)-59:]
 	}
-	m.state.Messages = append(list, models.VoiceMessage{Role: role, Text: text})
+	m.state.Messages = append(list, line)
 }
 
 func NewWithTools(ctx context.Context, a contracts.VoiceAudio, index contracts.WikiSearch, server *sdk.Server) *Manager {

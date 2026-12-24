@@ -15,10 +15,27 @@ import {
 } from '@lucide/vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useWiki } from '../composables/shared/useWiki'
+import { useAnswerStyle } from '../composables/shared/useAnswerStyle'
 import { useConversations } from '../composables/useConversations'
 import { liveTranscript, openVoice, sendVoiceText } from '../services/voice'
 import portrait from '../../../static/icons/melina/listening.png'
 const { t, move } = useWiki()
+const { style, choose: chooseStyle } = useAnswerStyle()
+const styles = computed(() => [
+  {
+    id: 'moderate' as const,
+    label: t('Moderado', 'Moderate'),
+    hint: t('Respostas curtas e diretas.', 'Short, direct answers.'),
+  },
+  {
+    id: 'descriptive' as const,
+    label: t('Descritivo', 'Descriptive'),
+    hint: t(
+      'Respostas com motivo, números e alternativas.',
+      'Answers with reasons, numbers and alternatives.',
+    ),
+  },
+])
 const {
   items,
   lines,
@@ -211,7 +228,12 @@ async function send() {
             :aria-label="t('Mensagem para Melina','Message Melina')" />
           <button :disabled="sending||!draft.trim()" :title="t('Enviar','Send')"><ArrowUp/></button>
         </form>
-        <button v-else class="action"
+        <div v-if="!calling" class="styles" role="group"
+          :aria-label="t('Modo de fala da Melina','Melina answer style')">
+          <button v-for="item in styles" :key="item.id" :aria-pressed="style===item.id"
+            :title="item.hint" @click="chooseStyle(item.id)">{{ item.label }}</button>
+        </div>
+        <button v-if="!typing&&!(calling&&!here)" class="action"
           @click="open"><AudioLines/>{{ calling ? t('Ver chamada', 'View call') : t('Abrir modo de voz', 'Open voice mode') }}</button>
         <small>{{calling?t('Chamada em andamento · A transcrição é salva ao encerrar.','Call in progress · Transcript saved on hangup.'):t('Cada chamada é uma conversa nova. A Melina consulta as anteriores só quando precisar.','Each call is a new conversation. Melina looks up earlier ones only when needed.')}}</small>
       </div>
@@ -463,7 +485,24 @@ small,
   font-weight: 600;
   padding: 14px 23px;
 }
-.dock button:hover:not(:disabled) {
+.styles {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+}
+.styles button {
+  padding: 7px 16px;
+  border-radius: 30px;
+  color: var(--muted);
+}
+.styles button[aria-pressed=true] {
+  background: #ddbd8026;
+  color: var(--accent);
+}
+.dock .action:hover:not(:disabled),
+.dock form button:hover:not(:disabled) {
   background: #f3dcac;
   color: #241e15;
 }

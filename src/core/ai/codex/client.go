@@ -45,7 +45,7 @@ func (c Client) Answer(ctx context.Context, question, language string, passages 
 	if err = os.WriteFile(filepath.Join(dir, "response.json"), []byte(schema), 0600); err != nil {
 		return nil, err
 	}
-	cmd := exec.CommandContext(ctx, binary, "exec", "--json", "-m", DefaultModel, "-c", `model_reasoning_effort="`+ReasoningEffort+`"`, "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--no-subagents", "-s", "read-only", "--output-schema", "response.json", "-")
+	cmd := exec.CommandContext(ctx, binary, "exec", "--json", "-m", DefaultModel, "-c", `model_reasoning_effort="`+ReasoningEffort+`"`, "--ephemeral", "--skip-git-repo-check", "--ignore-user-config", "--no-subagents", "--disable", "apps", "-s", "read-only", "--output-schema", "response.json", "-")
 	cmd.Dir = dir
 	cmd.Stdin = io.MultiReader(strings.NewReader(instructions), strings.NewReader(string(input)))
 	cmd.WaitDelay = 2 * time.Second

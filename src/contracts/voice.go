@@ -17,7 +17,7 @@ type VoiceSession interface {
 }
 
 type VoiceProvider interface {
-	Open(context.Context, string) (VoiceCall, error)
+	Open(context.Context, models.CallOptions) (VoiceCall, error)
 }
 
 type VoiceWorkspace interface {
@@ -25,7 +25,7 @@ type VoiceWorkspace interface {
 }
 
 type VoiceSelector interface {
-	StartProvider(string, string) error
+	StartProvider(string, models.CallOptions) error
 }
 
 type VoiceCall interface {

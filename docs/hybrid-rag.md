@@ -35,7 +35,9 @@ The desktop runs without the maintenance scripts or original HTML. See [wiki pub
 
 `wiki.ask` retrieves evidence locally, checks passage identity and revision, filters suspicious instructions and removes duplicate excerpts. Personal save questions and requests without eligible passages return `insufficient` before generation. The service sends at most five passages with the question. It never attaches a save snapshot. Text entered in the question is included.
 
-Codex must be on PATH and authenticated. Go reuses a Codex app-server process and opens a separate ephemeral thread for each answer. The requested model is `gpt-6.3-astra` with medium reasoning effort. Setting `WIKI_CODEX_TRANSPORT=exec` starts a separate CLI process per answer. Evidence selection and generation share a 90-second timeout after the initial search.
+The encoder process starts with the first search or voice call and stays loaded. A search that ends early does not restart it.
+
+Codex must be on PATH and authenticated. Go reuses a Codex app-server process and opens a separate ephemeral thread for each answer. The requested model is `gpt-6.3-astra` with medium reasoning effort. Setting `WIKI_CODEX_TRANSPORT=exec` starts a separate CLI process per answer. Both turn off the Codex `apps` feature, because loading ChatGPT connectors delays every model step. Evidence selection and generation share a 90-second timeout after the initial search.
 
 | Status | Meaning |
 | --- | --- |

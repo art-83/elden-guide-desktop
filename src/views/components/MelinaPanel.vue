@@ -3,10 +3,22 @@ import ExplorationHints from './ExplorationHints.vue'
 import MelinaHair from './MelinaHair.vue'
 import MelinaPortrait from './MelinaPortrait.vue'
 import { computed, ref, watch } from 'vue'
-import { Mic, MicOff, Phone, PhoneOff, Pin, PinOff, Volume2, X } from '@lucide/vue'
+import {
+  AlignLeft,
+  Mic,
+  MicOff,
+  Minus,
+  Phone,
+  PhoneOff,
+  Pin,
+  PinOff,
+  Volume2,
+  X,
+} from '@lucide/vue'
 import { useOverlay } from '../composables/useOverlay'
 import { useReveal } from '../composables/useReveal'
 import { closeAssistant } from '../services/bridge'
+import { useAnswerStyle } from '../composables/shared/useAnswerStyle'
 import { useVoice } from '../composables/useVoice'
 import { meterPercent, portrait, speechMouth } from '../utils/voice'
 import blink from '../../../static/icons/melina/idle.png'
@@ -26,6 +38,16 @@ const googleNotice = t(
   'Experimental Antigravity. Google receives audio, recent history and tool results.',
 )
 const { state, active, busy, start, stop, toggleMute, approveWorkspace } = useVoice()
+const { style, choose, refresh } = useAnswerStyle()
+const styleLabel = computed(() =>
+  style.value === 'descriptive'
+    ? t('Respostas descritivas. Mudar para moderadas', 'Descriptive answers. Switch to moderate')
+    : t('Respostas moderadas. Mudar para descritivas', 'Moderate answers. Switch to descriptive')
+)
+function openChooser() {
+  refresh()
+  choosing.value = true
+}
 const pose = computed(() => state.value.status === 'idle' ? 'listening' : portrait(state.value))
 const mouth = speechMouth()
 const mouthOpen = ref(false)
@@ -73,17 +95,20 @@ const notice = t(
       <ExplorationHints :choosing="choosing" :state="state" :lang="lang" />
       <template v-if="!active">
         <button v-if="!choosing" class="provider-toggle" :title="chooseLabel"
-          :aria-label="chooseLabel" @click="choosing=true"><Phone/></button>
+          :aria-label="chooseLabel" @click="openChooser"><Phone/></button>
         <template v-else>
           <button class="call codex" :disabled="busy"
             :title="'ChatGPT · Codex — '+notice"
             :aria-label="t('Chamar com ChatGPT (Codex)','Call with ChatGPT (Codex)')"
             :aria-description="notice"
-            @click="choosing=false; start(lang)"><i aria-hidden="true"/></button>
+            @click="choosing=false; start(lang,'codex',style)"><i aria-hidden="true"/></button>
           <button class="call antigravity" :disabled="busy" :title="googleNotice"
             :aria-label="t('Chamar com Antigravity','Call with Antigravity')"
             :aria-description="googleNotice"
-            @click="choosing=false; start(lang,'antigravity')"><img src="../../../static/icons/melina/antigravity.svg" width="22" height="22" alt="" /></button>
+            @click="choosing=false; start(lang,'antigravity',style)"><img src="../../../static/icons/melina/antigravity.svg" width="22" height="22" alt="" /></button>
+          <button class="answer-style" :aria-pressed="style==='descriptive'"
+            :title="styleLabel" :aria-label="styleLabel"
+            @click="choose(style==='descriptive'?'moderate':'descriptive')"><AlignLeft v-if="style==='descriptive'"/><Minus v-else/></button>
           <button class="dismiss" :aria-label="t('Fechar seletor','Close chooser')"
             @click="choosing=false"><X/></button>
         </template>

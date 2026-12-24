@@ -5,11 +5,13 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"math"
 	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -102,8 +104,29 @@ func TestVoiceLoopback(t *testing.T) {
 	}
 	f := fakeAudio{make(chan bool, 10)}
 	server := sdk.NewServer(&sdk.Implementation{Name: "test", Version: "1"}, nil)
-	sdk.AddTool(server, &sdk.Tool{Name: "character_state", Description: "Read level"}, func(context.Context, *sdk.CallToolRequest, struct{}) (*sdk.CallToolResult, map[string]int, error) {
+	var reads, active atomic.Int32
+	both := make(chan struct{})
+	sdk.AddTool(server, &sdk.Tool{Name: "character_state", Description: "Read level", Annotations: &sdk.ToolAnnotations{ReadOnlyHint: true}}, func(context.Context, *sdk.CallToolRequest, struct{}) (*sdk.CallToolResult, map[string]int, error) {
+		active.Add(1)
+		defer active.Add(-1)
+		// The second and third reads finish only if they overlap.
+		switch reads.Add(1) {
+		case 2:
+			select {
+			case <-both:
+			case <-time.After(3 * time.Second):
+				return nil, nil, errors.New("reads ran one at a time")
+			}
+		case 3:
+			close(both)
+		}
 		return nil, map[string]int{"level": 42}, nil
+	})
+	sdk.AddTool(server, &sdk.Tool{Name: "open_game", Description: "Open"}, func(context.Context, *sdk.CallToolRequest, struct{}) (*sdk.CallToolResult, map[string]bool, error) {
+		alone := active.Add(1) == 1
+		defer active.Add(-1)
+		time.Sleep(50 * time.Millisecond)
+		return nil, map[string]bool{"alone": alone && active.Load() == 1}, nil
 	})
 	gametools.RegisterScreenshot(server, f)
 	sdk.AddTool(server, &sdk.Tool{Name: "unlisted_tool", Description: "Unavailable to Melina"}, func(context.Context, *sdk.CallToolRequest, struct{}) (*sdk.CallToolResult, map[string]int, error) {
@@ -116,7 +139,7 @@ func TestVoiceLoopback(t *testing.T) {
 	defer db.Close()
 	m := voice.NewCalls(t.Context(), map[string]contracts.VoiceProvider{"codex": voice.CodexProvider{History: db, Audio: f, Index: f, Tools: server}})
 	defer m.Stop()
-	if err = m.Start("pt"); err != nil {
+	if err = m.StartProvider("codex", models.CallOptions{Language: "pt", Style: "descriptive"}); err != nil {
 		t.Fatal(err)
 	}
 	if m.Start("pt") == nil {
@@ -190,6 +213,15 @@ func TestVoiceLoopback(t *testing.T) {
 	if err != nil || len(lines) != 2 || lines[1].Text != "Test response" {
 		t.Fatal(lines, err)
 	}
+	var times [3]time.Time
+	for i, value := range []string{lines[0].Started, lines[0].At, lines[1].At} {
+		if times[i], err = time.Parse(time.RFC3339Nano, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !times[1].After(times[0]) || times[2].Before(times[1]) {
+		t.Fatal("messages without their own time", times)
+	}
 	if m.State().Status != "idle" {
 		t.Fatal(m.State())
 	}
@@ -259,11 +291,17 @@ func TestVoiceHelper(t *testing.T) {
 					t.Fatal("scripts are not told how to show the screenshot")
 				}
 			}
-			if !strings.Contains(msg.Params.DeveloperInstructions, "MCP") || len(msg.Params.DynamicTools) != 3 || !strings.Contains(msg.Params.BaseInstructions, "character_state") {
+			if !strings.Contains(msg.Params.DeveloperInstructions, "MCP") || len(msg.Params.DynamicTools) != 4 || !strings.Contains(msg.Params.BaseInstructions, "character_state") {
 				t.Fatal("missing MCP context")
+			}
+			if !strings.Contains(msg.Params.BaseInstructions, "four to seven sentences") {
+				t.Fatal("answer style not applied")
 			}
 			if msg.Params.Config["model_reasoning_effort"] != "medium" {
 				t.Fatal("unexpected reasoning effort")
+			}
+			if features, _ := msg.Params.Config["features"].(obj); features["apps"] != false {
+				t.Fatal("connectors slow down every step", msg.Params.Config)
 			}
 			if msg.Params.Model != "gpt-6.3-astra" {
 				t.Fatalf("unexpected backing model %q", msg.Params.Model)
@@ -280,6 +318,22 @@ func TestVoiceHelper(t *testing.T) {
 			enc.Encode(obj{"id": 123, "method": "item/tool/call", "params": obj{"threadId": "test", "tool": "character_state", "arguments": obj{}}})
 			if !in.Scan() || !strings.Contains(in.Text(), "42") {
 				t.Fatal("missing MCP result")
+			}
+			for id := 125; id <= 126; id++ {
+				enc.Encode(obj{"id": id, "method": "item/tool/call", "params": obj{"threadId": "test", "tool": "character_state", "arguments": obj{}}})
+			}
+			for range 2 {
+				if !in.Scan() || !strings.Contains(in.Text(), "42") {
+					t.Fatal("parallel reads failed", in.Text())
+				}
+			}
+			for id, tool := range []string{"open_game", "open_game", "character_state"} {
+				enc.Encode(obj{"id": 130 + id, "method": "item/tool/call", "params": obj{"threadId": "test", "tool": tool, "arguments": obj{}}})
+			}
+			for range 3 {
+				if !in.Scan() || strings.Contains(in.Text(), "false") {
+					t.Fatal("an action overlapped another call", in.Text())
+				}
 			}
 			enc.Encode(obj{"id": 124, "method": "item/tool/call", "params": obj{"threadId": "test", "tool": "game_screenshot", "arguments": obj{}}})
 			if !in.Scan() || !strings.Contains(in.Text(), "inputImage") || !strings.Contains(in.Text(), "data:image/jpeg;base64,/9j/") {

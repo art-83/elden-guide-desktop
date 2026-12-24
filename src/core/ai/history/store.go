@@ -39,7 +39,21 @@ func Open(path string) (*Store, error) {
 		db.Close()
 		return nil, err
 	}
+	if err = addTimes(db); err != nil {
+		db.Close()
+		return nil, err
+	}
 	return &Store{db}, nil
+}
+
+// Files from earlier versions only have the start time of each call.
+func addTimes(db *sql.DB) error {
+	var found bool
+	if err := db.QueryRow(`SELECT count(*)>0 FROM pragma_table_info('messages') WHERE name='at'`).Scan(&found); err != nil || found {
+		return err
+	}
+	_, err := db.Exec(`ALTER TABLE messages ADD COLUMN at TEXT NOT NULL DEFAULT ''`)
+	return err
 }
 
 func (s *Store) Close() error { return s.db.Close() }
@@ -72,7 +86,7 @@ func (s *Store) Save(id, provider, started string, lines []models.VoiceMessage) 
 	}
 	call := rand.Text()
 	for _, m := range kept {
-		if _, err = tx.Exec(`INSERT INTO messages(conversation,call_id,started,provider,role,text) VALUES(?,?,?,?,?,?)`, id, call, started, provider, m.Role, m.Text); err != nil {
+		if _, err = tx.Exec(`INSERT INTO messages(conversation,call_id,started,provider,role,text,at) VALUES(?,?,?,?,?,?,?)`, id, call, started, provider, m.Role, m.Text, m.At); err != nil {
 			return err
 		}
 	}
@@ -97,7 +111,7 @@ func (s *Store) List() ([]models.Conversation, error) {
 }
 
 func (s *Store) Read(id string) ([]models.TranscriptLine, error) {
-	rows, err := s.db.Query(`SELECT role,text,provider,call_id,started FROM messages WHERE conversation=? ORDER BY seq`, id)
+	rows, err := s.db.Query(`SELECT role,text,at,provider,call_id,started FROM messages WHERE conversation=? ORDER BY seq`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -105,7 +119,7 @@ func (s *Store) Read(id string) ([]models.TranscriptLine, error) {
 	out := []models.TranscriptLine{}
 	for rows.Next() {
 		var v models.TranscriptLine
-		if err = rows.Scan(&v.Role, &v.Text, &v.Provider, &v.CallID, &v.Started); err != nil {
+		if err = rows.Scan(&v.Role, &v.Text, &v.At, &v.Provider, &v.CallID, &v.Started); err != nil {
 			return nil, err
 		}
 		out = append(out, v)

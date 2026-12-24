@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/art-83/elden-guide-desktop/src/core/wiki"
 	"github.com/art-83/elden-guide-desktop/src/models"
@@ -522,5 +523,25 @@ func TestAdaptiveCombatEvidence(t *testing.T) {
 		if err != nil || result.Mode != "lexical" || len(result.Hits) == 0 || result.Hits[0].Section != section {
 			t.Fatalf("%s %+v %v", q, result, err)
 		}
+	}
+}
+
+type loadingVectors struct{}
+
+func (loadingVectors) Nearest(ctx context.Context, _ models.WikiQuery, _ string) ([]models.VectorHit, error) {
+	<-ctx.Done()
+	return nil, ctx.Err()
+}
+
+func TestTextResultsWhileEncoderLoads(t *testing.T) {
+	dir := t.TempDir()
+	seedSearchIndex(t, dir)
+	s := wiki.New(filepath.Join(dir, "wiki.sqlite"), loadingVectors{})
+	defer s.Close()
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
+	result, err := s.Search(ctx, models.WikiQuery{Query: "Onde pegar Blade?", Language: "pt"})
+	if err != nil || result.Mode != "lexical" || len(result.Hits) == 0 || !strings.Contains(result.Warning, "still loading") {
+		t.Fatalf("%+v %v", result, err)
 	}
 }

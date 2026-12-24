@@ -21,7 +21,7 @@ func TestEachCallIsItsOwnConversation(t *testing.T) {
 	}
 	check(err)
 	check(db.Save("silent", "codex", "a", []models.VoiceMessage{{Role: "tool", Text: "hidden"}, {Role: "user", Text: "  "}}))
-	check(db.Save("first", "codex", "a", []models.VoiceMessage{{Role: "assistant", Text: "Hi"}, {Role: "user", Text: " Where  is\nMargit? "}, {Role: "user", Text: "And Godrick?"}}))
+	check(db.Save("first", "codex", "a", []models.VoiceMessage{{Role: "assistant", Text: "Hi", At: "a1"}, {Role: "user", Text: " Where  is\nMargit? "}, {Role: "user", Text: "And Godrick?"}}))
 	check(db.Save("second", "antigravity", "b", []models.VoiceMessage{{Role: "assistant", Text: "reply"}}))
 	check(db.Close())
 	db, err = history.Open(path)
@@ -38,7 +38,7 @@ func TestEachCallIsItsOwnConversation(t *testing.T) {
 	}
 	lines, err := db.Read("first")
 	check(err)
-	if len(lines) != 3 || lines[0].CallID != lines[2].CallID || lines[0].Provider != "codex" {
+	if len(lines) != 3 || lines[0].CallID != lines[2].CallID || lines[0].Provider != "codex" || lines[0].At != "a1" || lines[0].Started != "a" || lines[1].At != "" {
 		t.Fatal(lines)
 	}
 	check(db.Delete("first"))
@@ -75,6 +75,10 @@ func TestOpensFilesWithASelectedConversation(t *testing.T) {
 	list, err := db.List()
 	if err != nil || len(list) != 3 || list[2].Title != "Old" || list[2].Count != 1 {
 		t.Fatal(list, err)
+	}
+	old, err := db.Read("old")
+	if err != nil || len(old) != 1 || old[0].Text != "hello" || old[0].At != "" {
+		t.Fatal(old, err)
 	}
 }
 

@@ -1,9 +1,12 @@
 import { execute } from './bridge.ts'
 import type { Language } from '../types/wiki.ts'
-import type { VoiceProvider, VoiceState } from '../types/voice.ts'
+import type { AnswerStyle, VoiceProvider, VoiceState } from '../types/voice.ts'
 
-export const startVoice = (language: Language, provider: VoiceProvider = 'codex') =>
-  execute<void>('voice.start', [language, provider])
+export const startVoice = (
+  language: Language,
+  provider: VoiceProvider = 'codex',
+  style: AnswerStyle = 'moderate',
+) => execute<void>('voice.start', [language, provider, style])
 export const confirmWorkspace = (request: string) =>
   execute<void>('voice.confirmWorkspace', [request])
 export const muteVoice = (muted: boolean) => execute<void>('voice.mute', [muted])

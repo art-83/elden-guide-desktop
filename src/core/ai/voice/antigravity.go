@@ -14,6 +14,7 @@ import (
 
 	"github.com/art-83/elden-guide-desktop/src/contracts"
 	"github.com/art-83/elden-guide-desktop/src/core/ai/melina"
+	"github.com/art-83/elden-guide-desktop/src/models"
 	"github.com/aymanbagabas/go-pty"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -30,7 +31,7 @@ type gravityCall struct {
 	confirm chan string
 }
 
-func (p AntigravityProvider) Open(ctx context.Context, lang string) (contracts.VoiceCall, error) {
+func (p AntigravityProvider) Open(ctx context.Context, options models.CallOptions) (contracts.VoiceCall, error) {
 	path, err := exec.LookPath("agy")
 	if err != nil {
 		return nil, errors.New("install Antigravity CLI and sign in with agy login")
@@ -39,8 +40,9 @@ func (p AntigravityProvider) Open(ctx context.Context, lang string) (contracts.V
 		return nil, errors.New("missing voice audio device")
 	}
 	c := &gravityCall{Manager: NewWithTools(ctx, p.Audio, nil, p.Tools), confirm: make(chan string, 1)}
+	c.style = options.Style
 	c.recording = newRecording(p.History, "antigravity")
-	err = c.start(lang, func(ctx context.Context, lang string) error { return c.runCLI(ctx, path, lang) })
+	err = c.start(options.Language, func(ctx context.Context, lang string) error { return c.runCLI(ctx, path, lang) })
 	if err != nil {
 		return nil, err
 	}

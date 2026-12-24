@@ -28,7 +28,7 @@ func TestCodexCommand(t *testing.T) {
 	const valid = `test "$1" = exec
 test "$2" = --json
 test -s response.json
-test "$*" = "exec --json -m gpt-6.3-astra -c model_reasoning_effort=\"medium\" --ephemeral --skip-git-repo-check --ignore-user-config --no-subagents -s read-only --output-schema response.json -"
+test "$*" = "exec --json -m gpt-6.3-astra -c model_reasoning_effort=\"medium\" --ephemeral --skip-git-repo-check --ignore-user-config --no-subagents --disable apps -s read-only --output-schema response.json -"
 grep -Fq '$(exit 1)' 
 echo '{"type":"item.completed","item":{"type":"agent_message","phase":"commentary","text":"ignored"}}'
 cat <<'JSON'
@@ -60,7 +60,9 @@ while read -r line;do
  id=$(echo "$line" | sed -n 's/.*"id":\([0-9]*\).*/\1/p')
  case "$line" in
  *'"method":"initialized"'*) continue;;
- *'"method":"thread/start"'*) thread=$id;echo "{\"id\":$id,\"result\":{\"thread\":{\"id\":\"$id\"}}}";;
+ *'"method":"thread/start"'*)
+ case "$line" in *'"apps":false'*) ;; *) echo invalid; exit;; esac
+ thread=$id;echo "{\"id\":$id,\"result\":{\"thread\":{\"id\":\"$id\"}}}";;
  *'"method":"turn/start"'*)
  case "$line" in
  *stall*) exec sleep 10;;

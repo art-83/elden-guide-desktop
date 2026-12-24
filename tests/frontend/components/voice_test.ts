@@ -1,6 +1,8 @@
 import {
+  answerStyle,
   meterPercent,
   portrait,
+  saveAnswerStyle,
   speechMouth,
 } from "../../../src/views/utils/voice.ts";
 
@@ -75,11 +77,11 @@ Deno.test("voice.start sends the selected CLI and defaults to Codex", async () =
       },
     };
     const { startVoice } = await import("../../../src/views/services/voice.ts");
-    await startVoice("pt", "antigravity");
+    await startVoice("pt", "antigravity", "descriptive");
     await startVoice("en");
     if (
       JSON.stringify(calls) !==
-        '[["voice.start",["pt","antigravity"]],["voice.start",["en","codex"]]]'
+        '[["voice.start",["pt","antigravity","descriptive"]],["voice.start",["en","codex","moderate"]]]'
     ) throw Error(JSON.stringify(calls));
   } finally {
     delete host.go;
@@ -108,4 +110,17 @@ Deno.test("Lips follow syllable dips and break up sustained speech", () => {
   if (!mouth(voice, 900) || mouth({ ...voice, outputLevel: 0 }, 920)) {
     throw Error("Pause");
   }
+});
+
+Deno.test("the answer style is remembered and falls back to moderate", () => {
+  const saved = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => saved.get(key) ?? null,
+    setItem: (key: string, value: string) => void saved.set(key, value),
+  };
+  if (answerStyle(storage) !== "moderate") throw Error("Wrong default");
+  saveAnswerStyle("descriptive", storage);
+  if (answerStyle(storage) !== "descriptive") throw Error("Not remembered");
+  saved.set("answer-style", "unknown");
+  if (answerStyle(storage) !== "moderate") throw Error("Unknown style kept");
 });

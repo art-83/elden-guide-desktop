@@ -4,6 +4,7 @@ import (
 	"errors"
 
 	"github.com/art-83/elden-guide-desktop/src/contracts"
+	"github.com/art-83/elden-guide-desktop/src/models"
 )
 
 type Start struct{ Session contracts.VoiceSession }
@@ -23,14 +24,21 @@ func apply[T any](args []any, fn func(T) error) (any, error) {
 	return nil, fn(value)
 }
 func (s Start) Execute(args ...any) (any, error) {
-	if len(args) == 2 {
+	if len(args) == 2 || len(args) == 3 {
 		lang, ok := args[0].(string)
 		provider, valid := args[1].(string)
+		style := ""
+		if len(args) == 3 {
+			var named bool
+			if style, named = args[2].(string); !named || style == "" {
+				return nil, errors.New("invalid answer style")
+			}
+		}
 		selector, selectable := s.Session.(contracts.VoiceSelector)
 		if !ok || !valid || !selectable {
 			return nil, errors.New("invalid voice provider arguments")
 		}
-		return nil, selector.StartProvider(provider, lang)
+		return nil, selector.StartProvider(provider, models.CallOptions{Language: lang, Style: style})
 	}
 	if len(args) == 0 {
 		return nil, s.Session.Start("pt")

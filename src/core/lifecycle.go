@@ -28,6 +28,7 @@ import (
 	"github.com/art-83/elden-guide-desktop/src/core/wiki"
 	"github.com/art-83/elden-guide-desktop/src/core/wiki/bundle"
 	"github.com/art-83/elden-guide-desktop/src/core/wiki/images"
+	"github.com/art-83/elden-guide-desktop/src/models"
 	"github.com/art-83/elden-guide-desktop/src/services/bosses"
 	"github.com/art-83/elden-guide-desktop/src/services/character"
 	"github.com/art-83/elden-guide-desktop/src/services/game"
@@ -117,6 +118,10 @@ var start = sync.OnceValues(func() (*Lifecycle, error) {
 		"antigravity": voice.AntigravityProvider{History: conversations, Audio: voice.SystemAudio{}, Tools: tools},
 		"codex":       voice.CodexProvider{History: conversations, Audio: voice.SystemAudio{}, Index: evidence, Tools: tools},
 	})
+
+	session.Prepare = func(lang string) {
+		_, _ = store.Search(ctx, models.WikiQuery{Query: "Elden Ring", Language: lang, Mode: "vector", Limit: 1})
+	}
 
 	options := launcher.Options{Root: root, Cache: launcher.CacheDirectory(), Game: launcher.System(), Find: func() []string {
 		return (<-scanner.Scan(ctx)).GameDirectories

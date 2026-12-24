@@ -75,7 +75,7 @@ func TestAgyHelper(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	transcript := fmt.Sprintf(`{"chats":[{"startedAt":"2001-01-01T00:00:00Z","lines":[{"role":"ROLE_USER","text":"old"}]},{"startedAt":"%s","lines":[{"role":"ROLE_USER","text":"Name?"},{"role":"ROLE_HANDOFF","text":"hidden"},{"role":"ROLE_VOICE","text":"Jabuticaba"}]}]}`, time.Now().UTC().Format(time.RFC3339Nano))
+	transcript := fmt.Sprintf(`{"chats":[{"startedAt":"2001-01-01T00:00:00Z","lines":[{"role":"ROLE_USER","text":"old"}]},{"startedAt":"%s","lines":[{"role":"ROLE_USER","text":"Name?","time":"2026-01-02T03:04:05.5Z"},{"role":"ROLE_HANDOFF","text":"hidden"},{"role":"ROLE_VOICE","text":"Jabuticaba"}]}]}`, time.Now().UTC().Format(time.RFC3339Nano))
 	if err := os.WriteFile(filepath.Join(root, "voice_chats", id+".json"), []byte(transcript), 0600); err != nil {
 		t.Fatal(err)
 	}
@@ -169,7 +169,7 @@ func TestAntigravityVoice(t *testing.T) {
 			if bad != "" {
 				lang = "en"
 			}
-			if err := c.StartProvider("antigravity", lang); err != nil {
+			if err := c.StartProvider("antigravity", models.CallOptions{Language: lang, Style: "descriptive"}); err != nil {
 				t.Fatal(err)
 			}
 			defer c.Stop()
@@ -191,6 +191,9 @@ func TestAntigravityVoice(t *testing.T) {
 			prompt, err := os.ReadFile(filepath.Join(s.TrustRequest, "AGENTS.md"))
 			if err != nil || (bytes.Contains(prompt, []byte("pt-BR")) != (lang == "pt")) || c.ConfirmWorkspace("other") == nil {
 				t.Fatal("invalid workspace")
+			}
+			if !bytes.Contains(prompt, []byte("four to seven sentences")) {
+				t.Fatal("answer style not applied")
 			}
 			checkWorkspaceTools(t, s.TrustRequest, lang)
 			settings, err := os.ReadFile(filepath.Join(s.TrustRequest, "session.json"))
@@ -224,7 +227,7 @@ func TestAntigravityVoice(t *testing.T) {
 				t.Fatal(saved, err)
 			}
 			lines, err := db.Read(saved[0].ID)
-			if err != nil || len(lines) != 2 || lines[0].Text != "Name?" || lines[1].Provider != "antigravity" || lines[1].Text != "Jabuticaba" {
+			if err != nil || len(lines) != 2 || lines[0].Text != "Name?" || lines[0].At != "2026-01-02T03:04:05.5Z" || lines[1].At != "" || lines[1].Provider != "antigravity" || lines[1].Text != "Jabuticaba" {
 				t.Fatal(lines, err)
 			}
 			if _, err = os.Stat(s.TrustRequest); !os.IsNotExist(err) {

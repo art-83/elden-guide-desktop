@@ -43,22 +43,70 @@ func loadSkills() map[string]string {
 
 func Enabled(name string) bool { return skills[name] != "" }
 
+// catalog gives each tool one line, so a call opens with a full view of what Melina can do.
+var catalog = loadCatalog()
+
+func loadCatalog() map[string]string {
+	entries := map[string]string{}
+	for _, line := range strings.Split(read("prompts/tools.md"), "\n") {
+		name, purpose, _ := strings.Cut(line, ": ")
+		if purpose == "" || entries[name] != "" || !Enabled(name) {
+			panic("invalid Melina catalog entry: " + line)
+		}
+		entries[name] = purpose
+	}
+	if len(entries) != len(skills) {
+		panic("Melina catalog does not list every tool")
+	}
+	return entries
+}
+
+func toolkit(tools []string) string {
+	lines := []string{}
+	for _, name := range tools {
+		if Enabled(name) {
+			lines = append(lines, "- "+name+": "+catalog[name])
+		}
+	}
+	if len(lines) == 0 {
+		return ""
+	}
+	return read("prompts/toolkit.md") + "\n\n" + strings.Join(lines, "\n")
+}
+
+const (
+	Moderate    = "moderate"
+	Descriptive = "descriptive"
+)
+
+func ValidStyle(style string) bool { return style == Moderate || style == Descriptive }
+
+func answerStyle(style string) string {
+	if style != Descriptive {
+		style = Moderate
+	}
+	return read("prompts/"+style+".md") + "\n\n" + read("prompts/style.md")
+}
+
 type Prompts struct{ Base, Realtime string }
 
-func Antigravity(language string, tools []string) string {
-	prompt := Compose(language, tools).Realtime
+func Antigravity(language, style string, tools []string) string {
+	prompt := Compose(language, style, tools).Realtime
 	if language == "pt" {
 		prompt += "\n\n" + read("prompts/antigravity-pt.md")
 	}
 	return prompt
 }
 
-func Compose(language string, tools []string) Prompts {
+func Compose(language, style string, tools []string) Prompts {
 	locale := "pt"
 	if language == "en" {
 		locale = "en"
 	}
-	parts := []string{read("prompts/" + locale + ".md"), read("AGENTS.md")}
+	parts := []string{read("prompts/" + locale + ".md"), read("AGENTS.md"), answerStyle(style)}
+	if list := toolkit(tools); list != "" {
+		parts = append(parts, list)
+	}
 	for _, name := range tools {
 		if Enabled(name) {
 			parts = append(parts, "## "+name+"\n"+skills[name])

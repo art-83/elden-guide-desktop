@@ -153,7 +153,7 @@ func (s *Server) Answer(ctx context.Context, question, language string, passages
 			return nil, err
 		}
 	}
-	r, err := s.request("thread/start", packet{"ephemeral": true, "model": DefaultModel, "sandbox": "read-only", "approvalPolicy": "never", "baseInstructions": instructions, "environments": []string{}, "selectedCapabilityRoots": []string{}, "config": packet{"features": packet{"shell_tool": false, "multi_agent": false}, "mcp_servers": packet{}, "web_search": "disabled"}})
+	r, err := s.request("thread/start", packet{"ephemeral": true, "model": DefaultModel, "sandbox": "read-only", "approvalPolicy": "never", "baseInstructions": instructions, "environments": []string{}, "selectedCapabilityRoots": []string{}, "config": packet{"features": packet{"shell_tool": false, "multi_agent": false, "apps": false}, "mcp_servers": packet{}, "web_search": "disabled"}})
 	if err != nil {
 		return nil, err
 	}

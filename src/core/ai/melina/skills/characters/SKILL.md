@@ -5,7 +5,7 @@ description: Consult saved characters, equipment, progress and map locations.
 
 ## list_characters
 
-Resolve saved slots by name and level. If multiple characters match, ask which one. Never guess the active slot.
+Other reads need no slot when the save has a single character, so never start with this call. Use it when the player names a character or a read reports an ambiguous slot. Resolve saved slots by name and level. If multiple characters match, ask which one. Never guess the active slot.
 
 ## character_state
 

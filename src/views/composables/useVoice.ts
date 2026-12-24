@@ -7,7 +7,7 @@ import {
   voiceState,
 } from '../services/voice.ts'
 import type { Language } from '../types/wiki.ts'
-import type { VoiceProvider, VoiceState } from '../types/voice.ts'
+import type { AnswerStyle, VoiceProvider, VoiceState } from '../types/voice.ts'
 
 const idle: VoiceState = {
   status: 'idle',
@@ -54,12 +54,16 @@ export function useVoice() {
     }
   }
 
-  async function start(language: Language, provider: VoiceProvider = 'codex') {
+  async function start(
+    language: Language,
+    provider: VoiceProvider = 'codex',
+    style: AnswerStyle = 'moderate',
+  ) {
     if (busy.value || active.value) return
     const id = ++generation
     state.value = { ...idle, status: 'connecting' }
     try {
-      starting = startVoice(language, provider)
+      starting = startVoice(language, provider, style)
       await starting
       if (id === generation) await poll(id)
     } catch (error) {

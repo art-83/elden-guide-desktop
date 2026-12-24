@@ -7,6 +7,7 @@ import (
 	"sync"
 
 	"github.com/art-83/elden-guide-desktop/src/contracts"
+	"github.com/art-83/elden-guide-desktop/src/core/ai/melina"
 	"github.com/art-83/elden-guide-desktop/src/models"
 	sdk "github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -18,16 +19,19 @@ type CodexProvider struct {
 	Tools   *sdk.Server
 }
 
-func (p CodexProvider) Open(ctx context.Context, lang string) (contracts.VoiceCall, error) {
+func (p CodexProvider) Open(ctx context.Context, options models.CallOptions) (contracts.VoiceCall, error) {
 	session := NewWithTools(ctx, p.Audio, p.Index, p.Tools)
 	session.recording = newRecording(p.History, "codex")
-	if err := session.Start(lang); err != nil {
+	session.style = options.Style
+	if err := session.Start(options.Language); err != nil {
 		return nil, err
 	}
 	return session, nil
 }
 
 type Calls struct {
+	// Prepare loads what a call will need while it connects.
+	Prepare   func(language string)
 	ctx       context.Context
 	providers map[string]contracts.VoiceProvider
 	mu        sync.Mutex
@@ -38,10 +42,15 @@ type Calls struct {
 func NewCalls(ctx context.Context, providers map[string]contracts.VoiceProvider) *Calls {
 	return &Calls{ctx: ctx, providers: maps.Clone(providers)}
 }
-func (c *Calls) Start(lang string) error { return c.StartProvider("codex", lang) }
-func (c *Calls) StartProvider(name, lang string) error {
-	if lang != "pt" && lang != "en" {
+func (c *Calls) Start(lang string) error {
+	return c.StartProvider("codex", models.CallOptions{Language: lang})
+}
+func (c *Calls) StartProvider(name string, options models.CallOptions) error {
+	if options.Language != "pt" && options.Language != "en" {
 		return errors.New("invalid voice language")
+	}
+	if options.Style != "" && !melina.ValidStyle(options.Style) {
+		return errors.New("invalid answer style")
 	}
 	p := c.providers[name]
 	if p == nil {
@@ -60,7 +69,10 @@ func (c *Calls) StartProvider(name, lang string) error {
 			return errors.New("voice session already active")
 		}
 	}
-	call, err := p.Open(c.ctx, lang)
+	if c.Prepare != nil {
+		go c.Prepare(options.Language)
+	}
+	call, err := p.Open(c.ctx, options)
 	if err != nil {
 		return err
 	}

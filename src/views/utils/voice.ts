@@ -1,4 +1,4 @@
-import type { VoiceState } from '../types/voice.ts'
+import type { AnswerStyle, VoiceState } from '../types/voice.ts'
 
 export function portrait(state: VoiceState) {
   if (state.status !== 'connected') return 'idle'
@@ -39,3 +39,11 @@ export function speechMouth() {
     return open
   }
 }
+
+export const answerStyle = (storage: Pick<Storage, 'getItem'> = localStorage): AnswerStyle =>
+  storage.getItem('answer-style') === 'descriptive' ? 'descriptive' : 'moderate'
+
+export const saveAnswerStyle = (
+  style: AnswerStyle,
+  storage: Pick<Storage, 'setItem'> = localStorage,
+) => storage.setItem('answer-style', style)

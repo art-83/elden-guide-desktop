@@ -13,12 +13,13 @@ import (
 
 type syntheticProvider struct {
 	lang, sent     string
+	style          string
 	muted, stopped bool
 	failure        error
 }
 
-func (p *syntheticProvider) Open(_ context.Context, lang string) (contracts.VoiceCall, error) {
-	p.lang = lang
+func (p *syntheticProvider) Open(_ context.Context, options models.CallOptions) (contracts.VoiceCall, error) {
+	p.lang, p.style = options.Language, options.Style
 	if p.failure != nil {
 		return nil, p.failure
 	}
@@ -37,7 +38,7 @@ func TestInjectedVoiceProviders(t *testing.T) {
 	defer cancel()
 	calls := voice.NewCalls(ctx, map[string]contracts.VoiceProvider{"codex": codex, "other": other})
 	start := service.Start{Session: calls}
-	for _, args := range [][]any{{"pt", "unknown"}, {"xx", "codex"}, {"pt", 1}, {"pt", "other", "bad"}} {
+	for _, args := range [][]any{{"pt", "unknown"}, {"xx", "codex"}, {"pt", 1}, {"pt", "other", "bad"}, {"pt", "other", ""}, {"pt", "other", 1}, {"pt", "other", "moderate", "x"}} {
 		if _, err := start.Execute(args...); err == nil {
 			t.Fatal(args)
 		}
@@ -56,6 +57,10 @@ func TestInjectedVoiceProviders(t *testing.T) {
 		t.Fatal("wrong default", err)
 	}
 	calls.Stop()
+	if _, err := start.Execute("pt", "other", "descriptive"); err != nil || other.style != "descriptive" {
+		t.Fatal("answer style lost", other.style, err)
+	}
+	calls.Stop()
 	cancel()
 	if !errors.Is(calls.Start("pt"), context.Canceled) {
 		t.Fatal("started after shutdown")
@@ -65,7 +70,7 @@ func TestInjectedVoiceProviders(t *testing.T) {
 func TestUnavailableProviderNeverStartsCodex(t *testing.T) {
 	codex := &syntheticProvider{}
 	calls := voice.NewCalls(t.Context(), map[string]contracts.VoiceProvider{"codex": codex, "other": &syntheticProvider{failure: context.DeadlineExceeded}})
-	if err := calls.StartProvider("other", "pt"); !errors.Is(err, context.DeadlineExceeded) {
+	if err := calls.StartProvider("other", models.CallOptions{Language: "pt"}); !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatal(err)
 	}
 	if codex.lang != "" || calls.State().Status != "idle" {
@@ -93,5 +98,20 @@ func TestPassiveTranscript(t *testing.T) {
 	calls.Stop()
 	if calls.Transcript().Conversation != "" {
 		t.Fatal("stale transcript")
+	}
+}
+
+func TestCallPreparesSearchWithoutWaiting(t *testing.T) {
+	calls := voice.NewCalls(t.Context(), map[string]contracts.VoiceProvider{"codex": &syntheticProvider{}})
+	defer calls.Stop()
+	release := make(chan struct{})
+	prepared := make(chan string, 1)
+	calls.Prepare = func(lang string) { <-release; prepared <- lang }
+	if err := calls.Start("en"); err != nil {
+		t.Fatal(err)
+	}
+	close(release)
+	if lang := <-prepared; lang != "en" {
+		t.Fatal(lang)
 	}
 }

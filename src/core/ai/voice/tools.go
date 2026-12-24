@@ -5,6 +5,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"slices"
+	"sync"
 	"time"
 
 	"github.com/art-83/elden-guide-desktop/src/core/ai/melina"
@@ -20,6 +22,8 @@ type localTools struct {
 	server      *mcp.ServerSession
 	definitions []object
 	enabled     []*mcp.Tool
+	// Reads share the gate. Each action runs alone.
+	gate sync.RWMutex
 }
 
 func (t *localTools) close() {
@@ -76,6 +80,13 @@ func (t *localTools) call(ctx context.Context, name string, raw json.RawMessage)
 	if t.client == nil || len(raw) > 4096 {
 		return nil, errors.New("invalid tool request")
 	}
+	if t.readOnly(name) {
+		t.gate.RLock()
+		defer t.gate.RUnlock()
+	} else {
+		t.gate.Lock()
+		defer t.gate.Unlock()
+	}
 	timeout := 5 * time.Second
 	if name == "close_game" {
 		timeout = 17 * time.Second
@@ -98,6 +109,12 @@ func (t *localTools) call(ctx context.Context, name string, raw json.RawMessage)
 		}
 	}
 	return nil, errors.New("unexpected tool result")
+}
+
+func (t *localTools) readOnly(name string) bool {
+	return slices.ContainsFunc(t.enabled, func(tool *mcp.Tool) bool {
+		return tool.Name == name && tool.Annotations != nil && tool.Annotations.ReadOnlyHint
+	})
 }
 
 func (t *localTools) names() []string {
