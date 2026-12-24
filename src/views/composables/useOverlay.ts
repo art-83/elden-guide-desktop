@@ -58,7 +58,7 @@ export function useOverlay() {
   function begin(e: PointerEvent) {
     if (
       !native.value || drag || e.button !== 0 || !(e.target instanceof Element) ||
-      e.target.closest('button,.melina-actions,.melina-tools')
+      !e.target.closest('.melina-hit,.melina-resize')
     ) return
     const resize = e.target.closest('.melina-resize') !== null
     flush()

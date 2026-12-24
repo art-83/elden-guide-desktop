@@ -5,6 +5,7 @@ import MelinaPortrait from './MelinaPortrait.vue'
 import { computed, ref, watch } from 'vue'
 import { Mic, MicOff, Phone, PhoneOff, Pin, PinOff, Volume2, X } from '@lucide/vue'
 import { useOverlay } from '../composables/useOverlay'
+import { useReveal } from '../composables/useReveal'
 import { closeAssistant } from '../services/bridge'
 import { useVoice } from '../composables/useVoice'
 import { meterPercent, portrait, speechMouth } from '../utils/voice'
@@ -15,6 +16,7 @@ import base from '../../../static/icons/melina/listening.png'
 const lang = localStorage.getItem('language') === 'en' ? 'en' : 'pt'
 const t = (pt: string, en: string) => lang === 'pt' ? pt : en
 const { native, pinned, pin, begin, move, end } = useOverlay()
+const { revealed, reveal, conceal } = useReveal()
 const choosing = ref(false)
 const hairReady = ref(false)
 const baseReady = ref(false)
@@ -45,7 +47,7 @@ const notice = t(
 </script>
 <template>
   <section id="melina" @keydown.esc="choosing=false"
-    :class="{native}" @pointerdown="begin" @pointermove="move"
+    :class="{native,revealed}" @pointerdown="begin" @pointermove="move"
     @lostpointercapture="end" @pointerup="end" @pointercancel="end" aria-label="Melina">
     <div class="melina-art" :style="{visibility:hairReady&&baseReady?'visible':'hidden'}"
       @pointerdown="choosing=false">
@@ -54,8 +56,9 @@ const notice = t(
         :class="{shown:pose==='idle','melina-blink':pose!=='idle'}" />
       <MelinaPortrait :src="speaking" class="melina-lips" :class="{shown:mouthOpen}" />
       <MelinaHair :src="base" @ready="hairReady=true" />
+      <div class="melina-hit" @pointerenter="reveal" @pointerleave="conceal"></div>
     </div>
-    <div class="melina-tools">
+    <div class="melina-tools" @pointerenter="reveal" @pointerleave="conceal">
       <button :aria-pressed="pinned" :title="pinLabel" :aria-label="pinLabel"
         @click="pin"><Pin v-if="pinned"/><PinOff v-else/></button>
       <button
@@ -63,7 +66,8 @@ const notice = t(
         :aria-label="t('Fechar e encerrar','Close and end call')"
         @click="closeAssistant"><X/></button>
     </div>
-    <div v-if="native" class="melina-resize" aria-hidden="true"></div>
+    <div v-if="native" class="melina-resize" aria-hidden="true"
+      @pointerenter="reveal" @pointerleave="conceal"></div>
     <p v-if="state.error" role="alert">{{ state.error }}</p>
     <div class="melina-actions">
       <ExplorationHints :choosing="choosing" :state="state" :lang="lang" />

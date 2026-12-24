@@ -13,6 +13,12 @@ async function checkMelinaHover(page) {
   await expectVisible(false)
   await page.locator('.melina-art').hover()
   await expectVisible(true)
+  // The transparent corner belongs to the window but not to the figure.
+  const corner = await page.locator('#melina').boundingBox()
+  await page.mouse.move(corner.x + 12, corner.y + 60)
+  await expectVisible(false)
+  await page.locator('.melina-art').hover()
+  await expectVisible(true)
   await pin.click()
   try {
     await page.mouse.move(-5,-5)
