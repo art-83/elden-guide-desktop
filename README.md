@@ -434,7 +434,7 @@ Portuguese text queries can switch to `hybrid`. English defaults to hybrid. Port
 | [src/services](src/services) | Implement operations registered in the [lifecycle](src/core/lifecycle.go). |
 | [src/views](src/views) | Vue, TypeScript, Tailwind CSS and Vite. |
 | [static/icons](static/icons) and [static/theme](static/theme) | Hold the artwork bundled with the interface. |
-| [static/wiki](static/wiki) | Preserve the bilingual folder layout for local edition inputs. |
+| `static/wiki/` | Hold downloaded images and local edition inputs. Created when needed and ignored by Git. |
 | [src/cmd/wiki](src/cmd/wiki) | Build, check, pack and install wiki databases from the terminal. |
 | [scripts/doctor.sh](scripts/doctor.sh) | Check prerequisites. |
 | `data/sqlite/` and `data/models/embeddings/` | Hold the local database and encoder assets. |

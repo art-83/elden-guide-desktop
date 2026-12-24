@@ -36,8 +36,7 @@
 /src/wails.json
 /build/bin/
 /src/core/launcher/embedded/*.dll
-/build/me3/*
-!/build/me3/.gitkeep
+/build/me3/
 /build/windows/*.exe
 /src/views/wailsjs/
 
@@ -64,27 +63,10 @@ node_modules/
 Thumbs.db
 Desktop.ini
 
-# Keep the wiki directory tree without local edition data
-/static/wiki/en/**
-/static/wiki/pt/**
-/static/wiki/html/**
-!/static/wiki/en/**/
-!/static/wiki/pt/**/
-!/static/wiki/html/**/
-!/static/wiki/en/**/.gitkeep
-!/static/wiki/pt/**/.gitkeep
-!/static/wiki/html/**/.gitkeep
-/static/wiki/manifest.jsonl
-/static/wiki/.wiki-*
-
-/data/models/*
-!/data/models/.gitkeep
+# Local wiki files and models
+/static/wiki/
+/data/models/
 __pycache__/
-
-/static/wiki/assets/*
-!/static/wiki/assets/.gitkeep
-
-/static/wiki/maps/
 
 example
 
